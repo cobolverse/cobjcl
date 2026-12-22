@@ -8,8 +8,8 @@ explains it.
 
 ```mermaid
 graph TD
-    app["app<br/>src/app: COBOLTMAP"] --> lib["lib<br/>src/lib: SRCLINE"]
-    app --> copybooks["copybooks<br/>src/copy: SMAPREC"]
+    app["app<br/>src/app: COBJCL, JCLFILE"] --> lib["lib<br/>src/lib: CIEXPR, CIVAR, CISUBST, CIPARSE, MPENAME"]
+    app --> copybooks["copybooks<br/>src/copy: one record per interface"]
     lib --> copybooks
     tests["tests"] --> lib
     tests --> app
@@ -38,26 +38,41 @@ literals, and records each `COPY name` (an edge to the component owning
 ## Data flow
 
 ```text
-stdin (generated C or assembly)
-  --> COBOLTMAP (app) --SMAP-REC, one line--> SRCLINE (lib) --status, line-->
-  --> COBOLTMAP keeps the current line --> stdout (one number per line)
+job stream --> COBJCL: one line
+                 --> CISUBST   !NAME and ![expr] replaced (CIEXPR for the latter)
+                 --> CIPARSE   command and parameters
+                 --> the command's paragraph
+                       --> CIEXPR, CIVAR     expressions, variables
+                       --> MPENAME           NAME.GROUP.ACCOUNT --> path
+                       --> JCLFILE           reads and writes host files
+                       --> CALL "SYSTEM"     programs, cobc, ls, rm
+listing <-- COBJCL
 ```
 
-`SMAP-REC` (`src/copy/SMAPREC.cpy`) is the only interface between them: a
-format and a line of text in, a status and a source line out. SRCLINE keeps
-no state; COBOLTMAP carries "the last marker" from line to line.
+COBJCL owns all state: the stream's lines, the variables (`CVAR-TABLE`), the
+file equations, the blocks. The library programs keep none between calls.
 
-The explorer sits outside the COBOL components:
+## What reaches the shell
+
+COBJCL is the only program that calls `SYSTEM`, in four places. A path in a
+command comes from MPENAME, which lets through only letters, digits and
+`. _ - /`. `INFO=` is in single quotes with its own quotes escaped. `PARM=` is a
+number. `$COBJCL_COBFLAGS` is the user's own.
+
+## The page
 
 ```text
-explorer/examples/*.cbl --> explorer/build.py --> cobc -C, gcobol -S, cobol2rust, ourobol
-                                 |                     (generated text, runs)
-                                 +--> build/cobolt-map (line maps)
-                                 +--> build/site/data/explorer.json --> site/app.js (the page)
+page.mjs (editor, listing) <--> worker.mjs --> runner.mjs --> cobjcl.wasm
+                                                  |              | CALL "SYSTEM"
+                                                  +-- host.mjs <-+
+                                                        +--> paycomp.wasm
 ```
 
-`explorer/build.py` is Python because it drives other programs; everything
-that reads a COBOL compiler's output is the COBOL above.
+`site/wasm/build.sh` has cobc translate the COBOL to C, and Emscripten compile
+it with GnuCOBOL's runtime. `host.mjs` does what the shell would on an
+in-memory disk. Each program run is a new WebAssembly instance; its files are
+copied in and out. `site/test/golden.mjs` holds the page to the listings in
+`tests/golden/`.
 
 ## Why this shape
 

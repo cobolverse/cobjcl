@@ -10,20 +10,20 @@ If you find a rule here that nothing enforces, say so in your PR.
 
 ## What this is
 
-`cobolt` is a compiler explorer for COBOL, after Compiler Explorer
-(godbolt.org): one program, what every COBOL compiler makes of it side by
-side, each generated line paired with the COBOL line it came from, on a
-GitHub Pages site. It was made from `cobolverse/cob_template` and keeps its
-checks. The parts:
+`cobjcl` runs HP 3000 (MPE/iX) job streams: on Linux, as a GitHub Action, and
+in a web page. Not IBM JCL. It was made from `cobolverse/cob_template` and
+keeps its checks. The parts:
 
-- `SRCLINE`, a COBOL subprogram that says which COBOL line one line of
-  compiler output comes from (`src/lib/`, interface `src/copy/SMAPREC.cpy`).
-- `cobolt-map`, a COBOL program that writes the line map of a whole output
-  file (`src/app/`, built as `build/cobolt-map`).
-- `explorer/build.py`, which runs every installed compiler (GnuCOBOL,
-  gcobol, cobol2rust, ourobol) on `explorer/examples/` and writes the page's
-  data, and `site/`, the page (static HTML/CSS/JS, live cobol2rust in
-  Pyodide). `.github/workflows/pages.yml` builds and deploys it.
+- `src/lib/`: the command interpreter's rules as COBOL subprograms without
+  I/O. `CIEXPR` evaluates expressions, `CIVAR` keeps the variables, `CISUBST`
+  replaces `!NAME`, `CIPARSE` splits a command, `MPENAME` turns a file name
+  into a path. They don't call each other.
+- `src/app/`: `COBJCL` reads the stream and runs the commands, `JCLFILE` does
+  host file work. Built as `build/cobjcl`.
+- `action.yml` and `bin/cobjcl-action`: the GitHub Action.
+- `site/`: the page. `site/wasm/build.sh` compiles the same COBOL to
+  WebAssembly, `site/host.mjs` stands in for the shell. If you change how
+  COBJCL writes a `CALL "SYSTEM"` command, change `host.mjs` too.
 
 ## Read these first
 
@@ -55,10 +55,10 @@ All through `make`, the same targets CI runs. `make help` lists them.
 | Command | What it does |
 |---|---|
 | `make setup` | check the toolchain, install what's missing |
-| `make build` | compile `build/cobolt-map` with `cobc -Wall -Werror` |
-| `make test` | unit (cutlass), property (5,000 random cases), golden and explorer tests |
-| `make site` | build the explorer page into `build/site` (`scripts/get-compilers.sh` first for cobol2rust and ourobol) |
-| `make explore SRC=prog.cbl` | your own program in the explorer, in `build/explore` |
+| `make build` | compile `build/cobjcl` with `cobc -Wall -Werror` |
+| `make test` | unit (cutlass), property (5,000 random cases), golden and action tests |
+| `make site` | build the page into `build/site` (needs Emscripten and deb-src; CI has them) |
+| `make demo` | run the example payroll in `build/demo` |
 | `make lint` | COBOL lint, compiler warnings as errors, project.yaml, workflows, shellcheck |
 | `make format` / `make format-check` | the mechanical house format |
 | `make check-architecture` | the COPY/CALL graph obeys `project.yaml` |
@@ -67,7 +67,7 @@ All through `make`, the same targets CI runs. `make help` lists them.
 | `make validate` | **everything required, in CI's order. Run it before every PR.** |
 | `make report` | write your agent run report (see "When you finish") |
 
-Run one suite with `make unit`, `make property`, `make golden` or `make explorer`. Results land
+Run one suite with `make unit`, `make property`, `make golden` or `make action`. Results land
 in `build/test-results/` as JSON and JUnit XML.
 
 ## Where things live
@@ -79,10 +79,10 @@ in `build/test-results/` as JSON and JUnit XML.
 | `src/app/` | main programs: all the I/O |
 | `tests/unit/*.cut` | cutlass unit tests, merged into the program under test |
 | `tests/property/` | property tests: random inputs, invariants, replayable seeds |
-| `tests/golden/` | `NAME.in` on stdin, `NAME.args` arguments, `NAME.out` exact stdout, `NAME.rc` exit status |
-| `tests/explorer/` | tests of `explorer/build.py` (Python unittest) |
-| `explorer/` | the build that runs the compilers, and `examples/` |
-| `site/` | the explorer page |
+| `tests/golden/` | whole jobs: `NAME.in` is the stream, `NAME.out` the exact listing; also `.rc` `.args` `.env` `.files/` `.want/`; `cases.txt` maps them to spec cases |
+| `tests/action/` | tests of `bin/cobjcl-action` (Python unittest) |
+| `examples/` | jobs and an account to run them in; the page and the tests use them |
+| `site/` | the page; `site/test/` checks it in node and Chrome |
 | `tests/mutation/equivalent.txt` | mutants that can't change behaviour, each with a reason |
 | `specs/` | what to build, before it's built (`specs/README.md`) |
 | `docs/` | human documentation |
@@ -102,7 +102,7 @@ COBOL:
   its spec. The file is named after its `PROGRAM-ID`.
 - No `GO TO`. Paragraph names are verbs (`VALIDATE-NUMBER`).
 - A subprogram's interface is one copybook record with 88-levels for every
-  status; callers test `IF SMAP-MARKER`, never the literal.
+  status; callers test `IF CEXP-OK`, never the literal.
 - Every output is set on every call. Nothing leaks from a previous CALL.
 - Stay inside what the whole toolchain supports: GnuCOBOL and cobol2rust
   (which runs coverage). That means no `COMP`/`BINARY` fields and no class
@@ -114,7 +114,7 @@ Engineering:
 - **Every behaviour change starts with a spec** in `specs/proposed/` that a
   person approves. Small fixes that restore specified behaviour don't need one.
 - **Every bug fix comes with a regression test** that fails before the fix.
-- **Every test names the spec case it proves** (`TC-SRC-007`).
+- **Every test names the spec case it proves** (`TC-EXPR-007`).
 - Never weaken, skip or delete a test to make CI pass. If a test is wrong,
   fix it and say why in the PR.
 - Never silence a warning; fix it, or use `*> lint-allow CLnnn: reason` on

@@ -1,0 +1,40 @@
+# Mutants that cannot change behaviour, so no test can kill them.
+# tools/mutate.py doesn't count these. Format: the key that
+# `tools/mutate.py --list` prints (file:PARAGRAPH:operator:new text), then
+# " # " and why it is equivalent. Review every entry like code: an entry that
+# hides a real gap is a bug.
+src/lib/CIEXPR.cbl:TAKE-PREFIX:LIT:MOVE 8 TO WS-PREC # Tighter than or as tight as every operator, and a prefix is applied by whatever follows its operand.
+src/lib/CIEXPR.cbl:TAKE-PREFIX:LIT:MOVE 10 TO WS-PREC # Tighter than or as tight as every operator, and a prefix is applied by whatever follows its operand.
+src/lib/CIEXPR.cbl:NAME-OPERATOR:LIT:WHEN "^"  MOVE 9 TO WS-PREC # Tighter than or as tight as every operator, and a prefix is applied by whatever follows its operand.
+src/lib/CIEXPR.cbl:FIND-DIGIT:LIT:MOVE 17 TO WS-DIGIT # Any number from 16 on means: not a digit.
+src/lib/CIEXPR.cbl:LOOK-UP-JCW-WORD:LIT:MOVE 100000 TO WS-BIG # Any number over 16383 means: not a JCW word.
+src/lib/CIEXPR.cbl:LOOK-UP-JCW-WORD:LIT:MOVE 99998 TO WS-BIG # Any number over 16383 means: not a JCW word.
+src/lib/CIEXPR.cbl:ADD-JCW-DIGIT:LIT:ADD 100000 TO WS-BIG # Any number over 16383 means: not a JCW word.
+src/lib/CIEXPR.cbl:ADD-JCW-DIGIT:LIT:ADD 99998 TO WS-BIG # Any number over 16383 means: not a JCW word.
+src/lib/CIEXPR.cbl:PUSH-VALUE:LIT:MOVE 19 TO VS-TOP # Status 19 ends the evaluation: the stack isn't read again.
+src/lib/CIEXPR.cbl:PUSH-OPERATOR:LIT:MOVE 39 TO OS-TOP # Status 19 ends the evaluation: the stack isn't read again.
+src/lib/CIEXPR.cbl:RAISE-NUMBER:ROR:WHEN VS-NUM(WS-B) <= 0 # The power 0 has its own WHEN before this one.
+src/lib/CIEXPR.cbl:RAISE-NUMBER:LIT:WHEN VS-NUM(WS-B) < 1 # The power 0 has its own WHEN before this one.
+src/lib/CIEXPR.cbl:CHECK-ARGUMENTS:ROR:IF WS-I < 3 # Every function with a third argument takes a number there, as for the later ones.
+src/lib/CIEXPR.cbl:CHECK-ARGUMENTS:LIT:IF WS-I <= 2 # Every function with a third argument takes a number there, as for the later ones.
+src/lib/CIEXPR.cbl:RUN-FUNCTION:ROR:IF VS-NUM(WS-A) <= 0 # 0 - 0 is 0.
+src/lib/CIEXPR.cbl:RUN-FUNCTION:LIT:IF VS-NUM(WS-A) < 1 # 0 - 0 is 0.
+src/lib/CIEXPR.cbl:PICK-EXTREME:LIT:PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > WS-ARGS # Comparing a number with itself, or moving an equal one, changes nothing.
+src/lib/CIEXPR.cbl:PICK-EXTREME:ROR:IF VS-NUM(WS-J) >= VS-NUM(WS-A) # Comparing a number with itself, or moving an equal one, changes nothing.
+src/lib/CIEXPR.cbl:PICK-EXTREME:ROR:IF VS-NUM(WS-J) <= VS-NUM(WS-A) # Comparing a number with itself, or moving an equal one, changes nothing.
+src/lib/CIEXPR.cbl:TAKE-RIGHT-PART:ROR:IF WS-BIG >= 0 AND WS-BIG <= VS-LEN(WS-A) # All of the text starts at 1 either way; none of it starts anywhere.
+src/lib/CIEXPR.cbl:TAKE-RIGHT-PART:ROR:IF WS-BIG > 0 AND WS-BIG < VS-LEN(WS-A) # All of the text starts at 1 either way; none of it starts anywhere.
+src/lib/CIEXPR.cbl:TAKE-RIGHT-PART:LIT:IF WS-BIG >= 1 AND WS-BIG < VS-LEN(WS-A) # All of the text starts at 1 either way; none of it starts anywhere.
+src/lib/CIEXPR.cbl:TAKE-MIDDLE-PART:LIT:MOVE 258 TO WS-I # A text has 256 characters at most: 257 and 258 are both past it.
+src/lib/CIEXPR.cbl:TAKE-MIDDLE-PART:ROR:IF VS-NUM(WS-B) <= 257 # A text has 256 characters at most: 257 and 258 are both past it.
+src/lib/CIEXPR.cbl:TAKE-MIDDLE-PART:LIT:IF VS-NUM(WS-B) < 258 # A text has 256 characters at most: 257 and 258 are both past it.
+src/lib/CIEXPR.cbl:FIND-POSITION:LIT:MOVE 258 TO WS-N # A text has 256 characters at most: 257 and 258 are both past it.
+src/lib/CIEXPR.cbl:FIND-POSITION:ROR:IF VS-NUM(WS-C) <= 257 # A text has 256 characters at most: 257 and 258 are both past it.
+src/lib/CIEXPR.cbl:FIND-POSITION:LIT:IF VS-NUM(WS-C) < 258 # A text has 256 characters at most: 257 and 258 are both past it.
+src/lib/CIPARSE.cbl:TAKE-OFF-QUOTES:LIT:IF WS-RAW-LEN >= 1 # A value can't be a single quote: that one would be unterminated.
+src/lib/CIEXPR.cbl:ADD-JCW-DIGIT:LIT:MOVE WS-WORD(WS-I:2) TO WS-CHAR # The receiving item has one character, so the second is dropped.
+src/lib/CIEXPR.cbl:CLASSIFY-TEXT:LIT:MOVE FUNCTION UPPER-CASE(VS-STR(WS-A)(WS-I:2)) # The receiving item has one character, so the second is dropped.
+src/lib/CIPARSE.cbl:TAKE-OFF-QUOTES:LIT:MOVE WS-RAW(1:2) TO WS-QUOTE # The receiving item has one character, so the second is dropped.
+src/lib/CISUBST.cbl:ADD-VALUE:LIT:MOVE CSUB-VALUE(WS-I:2) TO WS-CHAR # The receiving item has one character, so the second is dropped.
+src/lib/CIVAR.cbl:CHECK-NAME:LIT:MOVE WS-NAME(WS-I:2) TO WS-CHAR # The receiving item has one character, so the second is dropped.
+src/lib/MPENAME.cbl:TAKE-PART:LIT:MOVE WS-TEXT(WS-POS:2) TO WS-CHAR # The receiving item has one character, so the second is dropped.

@@ -1,22 +1,21 @@
 # Product
 
-## What cobolt is for
+## What cobjcl is for
 
-A compiler explorer for COBOL, named after Compiler Explorer (godbolt.org).
-Paste COBOL once and see, side by side, what each open COBOL compiler makes
-of it, with the generated lines coloured by the COBOL line they came from,
-and whether each compiler's program prints what GnuCOBOL's does. It runs on
-GitHub Pages: the compilers run when the page is built, and cobol2rust also
-runs live in the browser. `make explore SRC=prog.cbl` does the same for your
-own programs.
+Companies left the HP 3000 with thousands of job streams, and the machine is
+gone. cobjcl runs such a job where you are: to see what it does, to test the
+programs it runs in CI, or to keep it running while something replaces it.
 
-Who it's for: people learning what a COBOL compiler does with a statement;
-compiler authors (cobolverse has several) comparing their output and
-behaviour with GnuCOBOL's; anyone checking whether a program is portable.
+Who it's for: people moving off MPE/iX or looking after what was moved; people
+with old jobs and no machine; anyone curious how batch work looked there. The
+page lets them try before installing.
+
+It aims at jobs that run COBOL programs on flat files. It says so when it
+meets a command it doesn't know, and never skips one.
 
 ## How the repository is run
 
-cobolt was made from `cobolverse/cob_template`, and keeps its three goals:
+cobjcl was made from `cobolverse/cob_template`, and keeps its three goals:
 
 1. **Easy for an agent to understand.** Facts live in `project.yaml` and are
    checked against the code, so they can't drift. `AGENTS.md` is the
@@ -30,5 +29,5 @@ cobolt was made from `cobolverse/cob_template`, and keeps its three goals:
 
 ## Out of scope
 
-A compile server (the page is static), compiler options, running GnuCOBOL
-or gcobol in the browser (no WebAssembly builds of them yet).
+IBM JCL. MPE/iX security, accounting and scheduling. TurboIMAGE and VPLUS.
+Interactive sessions. A COBOL compiler in the page.

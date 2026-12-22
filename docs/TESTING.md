@@ -7,7 +7,7 @@ Five kinds of tests, plus a check that the tests are any good.
 | Unit | `tests/unit/*.cut` | `make unit` (cutlass) | each paragraph does what its spec case says |
 | Property | `tests/property/` | `make property` | invariants hold over thousands of random inputs |
 | Golden | `tests/golden/` | `make golden` | the program's exact output and exit status |
-| Explorer | `tests/explorer/` | `make explorer` | the explorer's build runs compilers, maps and compares correctly |
+| Action | `tests/action/` | `make action` | the action's script: outputs, annotations, summary |
 | Mutation | `src/lib/` | `make mutation` | the tests above fail when the code is wrong |
 
 `make test` runs the first four; CI also runs mutation and coverage.
@@ -19,12 +19,11 @@ the program under test, so a test can `MOVE` into its data and `PERFORM` its
 paragraphs directly:
 
 ```cobol
-       TESTCASE "TC-SRC-005 an assembly .loc names its line"
-           MOVE "ASM" TO SMAP-FORMAT
-           MOVE "  .loc 1 12 5" TO SMAP-TEXT
-           PERFORM DISPATCH-FORMAT
-           EXPECT SMAP-MARKER TO BE TRUE
-           EXPECT SMAP-LINE TO BE 12
+       TESTCASE "TC-EXPR-007 division by zero"
+           MOVE "1/0" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "13"
+           EXPECT CEXP-COLUMN TO BE 2
 ```
 
 Test titles start with the spec case ID. Tests build with `cobc -debug`, so an
@@ -33,26 +32,38 @@ neighbour's bytes. Results: `build/test-results/unit.xml` (JUnit).
 
 ## Property tests
 
-`tests/property/SRCPROP.cbl` generates random marker lines and lines of code
-with a seeded LCG and checks three properties (spec cases `TC-SRC-P1` to
-`P3`). Every `tests/property/*.cbl` is a main program linked with `src/lib/`. 5,000 cases by
+`tests/property/JCLPROP.cbl` makes random expressions, commands and file names
+with a seeded LCG and checks six properties (`TC-EXPR-P1` to `TC-NAME-P1`).
+Every `tests/property/*.cbl` is a main program linked with `src/lib/`. 5,000 cases by
 default; a failure prints `PROP_SEED`, and
 `PROP_SEED=1234 PROP_CASES=1 make property` replays it.
 
 ## Golden tests
 
-`NAME.in` goes to `build/cobolt-map` on stdin, with the arguments in
-`NAME.args` (one line), in an empty directory; stdout must equal `NAME.out`
-byte for byte and the exit status `NAME.rc`. `c_cobc_hello` and
-`asm_gcobol_hello` are real GnuCOBOL 3.2 and gcobol 16 output: regenerate
-them (and check the maps by eye) when those compilers change.
+`NAME.in` is a job stream. It runs in an empty directory with a copy of
+`examples/` as the root and the clock stopped at 2026-12-22 09:00. The listing
+must equal `NAME.out` byte for byte, and the exit status `NAME.rc`.
+
+| File | |
+|---|---|
+| `NAME.args` | the command line, instead of `--root root -` |
+| `NAME.env` | environment variables |
+| `NAME.files/` | copied into the directory first |
+| `NAME.want/` | files that must be there afterwards, with this content |
+
 `tests/golden/cases.txt` lists which spec cases each proves.
+
+## The page
+
+`node site/test/golden.mjs build/site` runs the examples and nine of the
+golden jobs in WebAssembly and compares the listings. `site/test/page.mjs`
+uses the page in Chrome at desktop and phone size. `pages.yml` runs both.
 
 ## Mutation testing
 
 `tools/mutate.py` makes one small change at a time to `src/lib/` (swap `<`
 for `<=`, `ADD` for `SUBTRACT`, `AND` for `OR`, a literal off by one, delete
-a statement), runs `make test-fast` on a scratch copy, and counts which
+a statement), runs that program's unit tests on a scratch copy, and counts which
 mutants the tests kill. The score must stay at or above
 `quality.mutation.min_score` in `project.yaml`.
 

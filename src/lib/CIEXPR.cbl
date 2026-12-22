@@ -383,7 +383,6 @@
                    MOVE 7 TO WS-I
                    MOVE 49152 TO VS-NUM(VS-TOP)
            END-EVALUATE
-           MOVE 0 TO WS-N
            IF WS-I = 0 OR WS-WORD-LEN > WS-I + 4
                MOVE 99999 TO WS-BIG
            ELSE
@@ -466,7 +465,6 @@
 
       * WS-CODE and WS-PREC of the operator at WS-POS; 0 if none.
        NAME-OPERATOR.
-           MOVE SPACES TO WS-CODE
            MOVE WS-CHAR TO WS-CODE
            IF (WS-CHAR = "<" OR ">") AND WS-POS < 280
                IF CEXP-TEXT(WS-POS + 1:1) = "="

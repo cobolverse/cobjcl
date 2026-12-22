@@ -1,8 +1,8 @@
 # Glossary
 
 **88-level (condition name).** A named value of a data item:
-`88 SMAP-MARKER VALUE "00"` lets code say `IF SMAP-MARKER` and
-`SET SMAP-MARKER TO TRUE`.
+`88 CEXP-OK VALUE "00"` lets code say `IF CEXP-OK` and
+`SET CEXP-OK TO TRUE`.
 
 **Agent run report.** A JSON record of what an agent did in one task
 (`agent-runs/`, `docs/OBSERVABILITY.md`).
@@ -35,12 +35,6 @@ indicator (`*` comment, `-` continuation), 8-72 code, 73+ ignored.
 **LINKAGE SECTION.** The data a subprogram receives from its caller
 (`PROCEDURE DIVISION USING ...`).
 
-**Line map.** For each line of a compiler's output, the COBOL line it came
-from (0 for none). `build/cobolt-map` writes one; the page colours by it.
-
-**`.loc`.** An assembler directive (DWARF debug info) naming the source file
-and line of the instructions after it. `gcobol -S -g` writes them.
-
 **Mutation score.** Killed mutants / (killed + survived).
 
 **Paragraph.** A named block of COBOL statements, run with `PERFORM`.
@@ -53,10 +47,38 @@ and line of the instructions after it. `gcobol -S -g` writes them.
 **Protected path.** A path agents may not change without a person's approval
 (`project.yaml: protected_paths`).
 
-**Reference modification.** A substring: `SMAP-TEXT(5:1)` is the 5th
+**Reference modification.** A substring: `CEXP-TEXT(5:1)` is the 5th
 character (1-based).
 
-**Spec / test case ID.** A spec in `specs/` lists cases like `TC-SRC-007`;
+**Spec / test case ID.** A spec in `specs/` lists cases like `TC-EXPR-007`;
 the test proving a case names it.
 
 **Subprogram.** A COBOL program run with `CALL`, ending in `GOBACK`.
+
+## HP 3000 words
+
+**Account, group.** Where files live: `PAY.DATA.ACME` is file PAY in group
+DATA of account ACME.
+
+**Back reference.** `*NAME`: the file that the file equation for NAME says.
+
+**CIERROR.** The number of the last error of the command interpreter.
+
+**File equation.** `FILE EMPIN=EMPWK51.DATA`: when a program opens EMPIN, it
+gets EMPWK51.DATA.
+
+**Flushed.** What happens to the rest of a job after an error.
+
+**JCW, job control word.** A number from 0 to 65535 that programs set to say
+how it went. From 32768 (FATAL) on, it went badly.
+
+**MPE/iX.** The HP 3000's operating system. HP stopped supporting it in 2010.
+
+**Spool file.** Output waiting for a printer.
+
+**$STDLIST.** The job's listing. `$STDIN` is its input, `$NULL` nothing.
+
+**$NEWPASS, $OLDPASS.** The temporary file a compiler writes, and its name once
+written.
+
+**Stream.** To submit a job; also the file with the jobs.

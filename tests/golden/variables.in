@@ -29,4 +29,7 @@
 !SETVAR LONG RPT("x",256)
 !CONTINUE
 !ECHO !LONG !LONG
+!COMMENT  Names are separated by commas, not blanks.
+!CONTINUE
+!SHOWVAR A B
 !EOJ

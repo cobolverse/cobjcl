@@ -25,7 +25,7 @@ still comes from the system package manager.
 ## The loop
 
 ```sh
-make build                    # build/cobolt-map
+make build                    # build/cobjcl
 make unit                     # fast: the cutlass suites
 make test                     # all suites
 make validate                 # before every push
@@ -38,7 +38,21 @@ pre-commit install            # optional: format and lint on every commit
 ## Running the program
 
 ```sh
-cobc -C prog.cbl && build/cobolt-map C < prog.c | paste - prog.c | less
+make demo                                        # the example payroll
+build/cobjcl --root build/demo my.job
+COBJCL_CLOCK=202612220900 build/cobjcl ...       # with the clock stopped
+```
+
+## The page
+
+`make site` needs Ubuntu 26.04 with `deb-src` on in
+`/etc/apt/sources.list.d/ubuntu.sources`, and
+`apt install gnucobol3 emscripten m4 nodejs`. The first build compiles GMP and
+GnuCOBOL's runtime (a few minutes); `build/wasm/` keeps them.
+
+```sh
+make site && node site/test/golden.mjs build/site
+python3 -m http.server -d build/site 8000       # open http://localhost:8000
 ```
 
 ## Debugging

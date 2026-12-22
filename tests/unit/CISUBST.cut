@@ -1,7 +1,8 @@
       *> Unit tests for src/lib/CISUBST.cbl (cutlass suite).
       *> Cases: specs/implemented/substitution/TEST-CASES.md.
       *> The variables: MONTH = "12", N = -5, YES = TRUE, NO = FALSE,
-      *> EMPTY = "" and _BIG9 = 2147483647.
+      *> EMPTY = "", _BIG9 = 2147483647 Z0 = "zed" and
+      *> LOW = -2147483648.
        TESTSUITE "CISUBST: values into a command"
        PROGRAM "../../src/lib/CISUBST.cbl"
 
@@ -10,7 +11,7 @@
 
        BEFORE-EACH
            MOVE SPACES TO CVAR-TABLE CSUB-REC
-           MOVE 6 TO CVAR-COUNT
+           MOVE 8 TO CVAR-COUNT
            MOVE "MONTH" TO CVAR-NAME(1)
            MOVE "S" TO CVAR-TYPE(1)
            MOVE 0 TO CVAR-NUM(1)
@@ -36,6 +37,15 @@
            MOVE "I" TO CVAR-TYPE(6)
            MOVE 2147483647 TO CVAR-NUM(6)
            MOVE 0 TO CVAR-LEN(6)
+           MOVE "Z0" TO CVAR-NAME(7)
+           MOVE "S" TO CVAR-TYPE(7)
+           MOVE 0 TO CVAR-NUM(7)
+           MOVE 3 TO CVAR-LEN(7)
+           MOVE "zed" TO CVAR-STR(7)
+           MOVE "LOW" TO CVAR-NAME(8)
+           MOVE "I" TO CVAR-TYPE(8)
+           MOVE -2147483648 TO CVAR-NUM(8)
+           MOVE 0 TO CVAR-LEN(8)
 
        TESTCASE "TC-SUB-001 a command without ! stays as it is"
            MOVE "PURGE REPORT" TO CSUB-IN
@@ -76,6 +86,24 @@
            EXPECT CSUB-STATUS TO BE "00"
            EXPECT CSUB-OUT TO BE "2147483647."
            EXPECT CSUB-OUT-LEN TO BE 11
+           MOVE "!LOW" TO CSUB-IN
+           SET CSUB-START TO TRUE
+           PERFORM SUBSTITUTE-VALUES
+           EXPECT CSUB-STATUS TO BE "00"
+           EXPECT CSUB-OUT TO BE "-2147483648"
+           EXPECT CSUB-OUT-LEN TO BE 11
+           MOVE "!z0,!Z0" TO CSUB-IN
+           SET CSUB-START TO TRUE
+           PERFORM SUBSTITUTE-VALUES
+           EXPECT CSUB-STATUS TO BE "00"
+           EXPECT CSUB-OUT TO BE "zed,zed"
+           EXPECT CSUB-OUT-LEN TO BE 7
+           MOVE "!NO." TO CSUB-IN
+           SET CSUB-START TO TRUE
+           PERFORM SUBSTITUTE-VALUES
+           EXPECT CSUB-STATUS TO BE "00"
+           EXPECT CSUB-OUT TO BE "FALSE."
+           EXPECT CSUB-OUT-LEN TO BE 6
            MOVE "[!EMPTY]" TO CSUB-IN
            SET CSUB-START TO TRUE
            PERFORM SUBSTITUTE-VALUES
@@ -325,7 +353,7 @@
            EXPECT CSUB-EXPR TO BE "1"
 
        TESTCASE "TC-SUB-010 every variable can be named"
-           PERFORM VARYING T-N FROM 7 BY 1 UNTIL T-N > 200
+           PERFORM VARYING T-N FROM 9 BY 1 UNTIL T-N > 200
                MOVE "I" TO CVAR-TYPE(T-N)
                MOVE 0 TO CVAR-NUM(T-N)
            END-PERFORM

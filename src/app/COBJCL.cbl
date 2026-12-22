@@ -1253,7 +1253,14 @@
            END-IF
            PERFORM VARYING WS-P FROM 1 BY 1 UNTIL WS-P > CPRS-COUNT
                MOVE FUNCTION UPPER-CASE(CPRS-VALUE(WS-P)) TO CM-VALUE
-               PERFORM SHOW-MATCHING-VARIABLES
+               MOVE 0 TO WS-I
+               INSPECT CM-VALUE TALLYING WS-I
+                   FOR CHARACTERS BEFORE INITIAL SPACE
+               IF WS-I < CPRS-LEN(WS-P)
+                   PERFORM RAISE-SYNTAX-ERROR
+               ELSE
+                   PERFORM SHOW-MATCHING-VARIABLES
+               END-IF
            END-PERFORM.
 
        SHOW-MATCHING-VARIABLES.

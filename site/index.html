@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>cobjcl: HP 3000 job streams</title>
+<meta name="description" content="Run HP 3000 (MPE/iX) job streams on Linux, in GitHub Actions, or on this page. The job runner is written in COBOL.">
+<meta property="og:title" content="cobjcl: HP 3000 job streams, run by COBOL">
+<meta property="og:description" content="Run MPE/iX job streams on Linux, in GitHub Actions, or in the browser.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://cobolverse.github.io/cobjcl/">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="band top">
+  <a class="name" href="./">cobjcl</a>
+  <nav>
+    <a href="#machine">Install</a>
+    <a href="#action">GitHub Action</a>
+    <a href="#commands">Commands</a>
+    <a href="https://github.com/cobolverse/cobjcl">Source</a>
+    <a href="https://cobolverse.github.io/">cobolverse</a>
+  </nav>
+</header>
+
+<main>
+<section class="band hero">
+  <h1>Run an HP 3000 job stream</h1>
+  <p class="lead">A payroll job, as an MPE/iX shop would have written it. Run it, change it, break it. The runner is written in COBOL, and this page runs that same program.</p>
+
+  <div class="desk">
+    <div class="terminal">
+      <div class="keys" role="group" aria-label="Example jobs" id="jobs"></div>
+      <label class="bar" for="editor"><span id="what">PAYROLL.JOB</span><span id="note"></span></label>
+      <textarea id="editor" spellcheck="false" autocomplete="off" autocapitalize="off" wrap="off"></textarea>
+      <div class="run">
+        <button id="run" disabled>Loading</button>
+        <span id="state" role="status">Fetching the runner</span>
+      </div>
+    </div>
+    <div class="printer">
+      <div class="bar"><span>$STDLIST</span><span id="result"></span></div>
+      <pre id="listing" tabindex="0" aria-label="The job's listing">The listing comes out here.</pre>
+    </div>
+  </div>
+
+  <div class="disk">
+    <h2>Files on the disk</h2>
+    <p>Open one to read it. The data files can be changed before the next run.</p>
+    <div id="files"></div>
+  </div>
+</section>
+
+<section class="band brown" id="machine">
+  <div class="two">
+    <div>
+      <h2>On your machine</h2>
+      <p>cobjcl needs Linux and GnuCOBOL 3.2. It compiles your COBOL, runs your programs, and keeps files in ordinary directories: <code>EMPWK51.DATA.ACME</code> is <code>ACME/DATA/EMPWK51</code>.</p>
+    </div>
+    <pre>sudo apt install gnucobol3 make git
+git clone https://github.com/cobolverse/cobjcl
+cd cobjcl &amp;&amp; make build
+build/cobjcl --root examples examples/payroll.job</pre>
+  </div>
+</section>
+
+<section class="band" id="action">
+  <div class="two">
+    <div>
+      <h2>In GitHub Actions</h2>
+      <p>The action installs the compiler with <a href="https://github.com/cobolverse/punchcard">punchcard</a> and runs the job. If the job is flushed, the step fails and the error is shown on the line of the job that caused it. The listing goes in the job summary.</p>
+    </div>
+    <pre>steps:
+  - uses: actions/checkout@v7
+  - uses: cobolverse/cobjcl@main
+    with:
+      job: jobs/payroll.job
+      root: hp3000
+      vars: |
+        WEEK=51</pre>
+  </div>
+</section>
+
+<section class="band white" id="commands">
+  <h2>What it understands</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>Part of a job</th><th>Commands</th></tr></thead>
+    <tbody>
+      <tr><td>The job</td><td><code>JOB</code> <code>EOJ</code> <code>EOD</code> <code>STREAM</code> <code>CONTINUE</code> <code>ESCAPE</code> <code>PAUSE</code> <code>COMMENT</code> <code>TELLOP</code></td></tr>
+      <tr><td>Decisions</td><td><code>IF</code> <code>ELSEIF</code> <code>ELSE</code> <code>ENDIF</code> <code>WHILE</code> <code>ENDWHILE</code></td></tr>
+      <tr><td>Variables and JCWs</td><td><code>SETVAR</code> <code>SHOWVAR</code> <code>DELETEVAR</code> <code>SETJCW</code> <code>SHOWJCW</code> <code>ERRCLEAR</code> <code>CALC</code> <code>INPUT</code> <code>ECHO</code></td></tr>
+      <tr><td>Files</td><td><code>FILE</code> <code>RESET</code> <code>LISTEQ</code> <code>BUILD</code> <code>COPY</code> <code>RENAME</code> <code>PURGE</code> <code>SAVE</code> <code>PRINT</code> <code>LISTF</code></td></tr>
+      <tr><td>Programs</td><td><code>RUN</code> <code>COB85XLK</code> <code>COB85XLG</code></td></tr>
+    </tbody>
+  </table></div>
+  <p>The <a href="https://github.com/cobolverse/cobjcl/blob/main/docs/COMMANDS.md">command reference</a> says what each one does, where it differs from MPE/iX, and what is missing, such as TurboIMAGE, VPLUS and user-defined commands.</p>
+</section>
+
+<section class="band" id="how">
+  <h2>What this page runs</h2>
+  <p>GnuCOBOL turned cobjcl into C, and Emscripten turned that into WebAssembly. Before the page is published, its listings are compared with the ones cobjcl prints on Linux.</p>
+  <p>There is no COBOL compiler here. <code>COB85XLK</code> finds the example's program already compiled, so a changed <code>PAYCOMP</code> is refused. The job and the data are yours to change, and nothing leaves your browser.</p>
+</section>
+</main>
+
+<footer class="band brown">
+  <p>MIT licensed, part of <a href="https://cobolverse.github.io/">cobolverse</a>. HP 3000 and MPE/iX were Hewlett-Packard's; this project has nothing to do with HP.</p>
+</footer>
+<noscript><p class="band">The job runner needs JavaScript.</p></noscript>
+<script type="module" src="page.mjs"></script>
+</body>
+</html>

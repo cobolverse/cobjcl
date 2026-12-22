@@ -1,12 +1,6 @@
-# The explorer page (site/ + data from explorer/build.py) on GitHub Pages.
-# Every example goes through every compiler here, so the page shows what
-# the compilers really did, never typed-in output. Pull requests build it
-# (--strict: every compiler present, GnuCOBOL accepts every example) and
-# keep it as an artifact; main deploys it.
-#
-# Pinned compilers (bump the SHAs to pick up new versions):
-#   cobol2rust  cobolverse/cobol2rust  (also runs live on the page)
-#   ourobol     cobolverse/ourobol     (bootstrapped here with gcobol 16)
+# The page (site/) with cobjcl itself compiled to WebAssembly, on GitHub
+# Pages. Pull requests build and test it; main deploys it. It is published
+# only if it lists the jobs of tests/golden/ as cobjcl does on Linux.
 name: Pages
 
 on:
@@ -22,41 +16,35 @@ concurrency:
   group: pages-${{ github.ref }}
   cancel-in-progress: true
 
-env:
-  COBOL2RUST_SHA: be2598114c3afd05198ee59b0c7dd0b00a35faac  # main 2026-12-20
-  OUROBOL_SHA: fe6370a263e115aeaf0c03265cba86f54cfc7021     # main 2026-12-20
-
 jobs:
   build:
     runs-on: ubuntu-26.04
     timeout-minutes: 30
+    env:
+      COBJCL_WASM: ${{ github.workspace }}/build/wasm
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: GnuCOBOL's runtime and GMP for WebAssembly, if already built
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          repository: cobolverse/cobol2rust
-          ref: ${{ env.COBOL2RUST_SHA }}
-          path: deps/cobol2rust
-          persist-credentials: false
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          repository: cobolverse/ourobol
-          ref: ${{ env.OUROBOL_SHA }}
-          path: deps/ourobol
-          persist-credentials: false
-      - name: Toolchain (GnuCOBOL 3.2, gcobol 16, rustc)
+          path: build/wasm
+          key: wasm-26.04-${{ hashFiles('site/wasm/build.sh') }}
+      - name: Toolchain (GnuCOBOL 3.2, Emscripten)
         run: |
+          sudo sed -i 's/^Types: deb$/Types: deb deb-src/' /etc/apt/sources.list.d/ubuntu.sources
           sudo apt-get update -qq
-          sudo apt-get install -y -qq gnucobol3 gcobol-16 rustc python3-yaml
-      - name: Bootstrap ourobol
-        run: make -C deps/ourobol
-      - name: Build the explorer
+          sudo apt-get install -y -qq gnucobol3 emscripten m4 nodejs npm
+      - run: make site
+      - name: The page's listings are cobjcl's
+        run: node site/test/golden.mjs build/site
+      - name: Use the page in Chrome, wide and narrow
+        env:
+          CHROME: /usr/bin/google-chrome
         run: |
-          make build
-          python3 explorer/build.py --strict \
-            --cobol2rust deps/cobol2rust --ourobol deps/ourobol
+          npm install --no-save --prefix build/node playwright-core@1.56.1
+          PLAYWRIGHT="$PWD/build/node/node_modules/playwright-core" node site/test/page.mjs build/site
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: build/site
