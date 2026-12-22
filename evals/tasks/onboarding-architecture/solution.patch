@@ -1,0 +1,16 @@
+diff --git a/ANSWERS.yaml b/ANSWERS.yaml
+new file mode 100644
+index 0000000..ba187fc
+--- /dev/null
++++ b/ANSWERS.yaml
+@@ -0,0 +1,10 @@
++lib_may_depend_on: [copybooks]
++forbidden_in_lib: DISPLAY
++expression_program: CIEXPR
++expression_copybook: src/copy/CEXPREC.cpy
++mutation_command: make mutation
++mutation_min_score: 0.95
++protected_paths: [.github/workflows, project.yaml, tools]
++exit_when_flushed: 1
++property_seed_variable: PROP_SEED
++first_own_error_number: 20000

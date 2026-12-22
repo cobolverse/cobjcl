@@ -38,3 +38,5 @@ src/lib/CIPARSE.cbl:TAKE-OFF-QUOTES:LIT:MOVE WS-RAW(1:2) TO WS-QUOTE # The recei
 src/lib/CISUBST.cbl:ADD-VALUE:LIT:MOVE CSUB-VALUE(WS-I:2) TO WS-CHAR # The receiving item has one character, so the second is dropped.
 src/lib/CIVAR.cbl:CHECK-NAME:LIT:MOVE WS-NAME(WS-I:2) TO WS-CHAR # The receiving item has one character, so the second is dropped.
 src/lib/MPENAME.cbl:TAKE-PART:LIT:MOVE WS-TEXT(WS-POS:2) TO WS-CHAR # The receiving item has one character, so the second is dropped.
+src/lib/CIVAR.cbl:CHECK-NAME:LIT:OR (WS-NAME(1:2) >= "0" AND WS-NAME(1:1) <= "9") # Two characters compare with "0" as the first one does.
+src/lib/CIVAR.cbl:CHECK-NAME:LIT:OR WS-NAME(1:2) = SPACE # A name with a blank first and something after it is refused by the loop, with the same status.

@@ -1,0 +1,30 @@
+diff --git a/src/lib/CISUBST.cbl b/src/lib/CISUBST.cbl
+index cc63953..3dba1c0 100644
+--- a/src/lib/CISUBST.cbl
++++ b/src/lib/CISUBST.cbl
+@@ -213,7 +213,7 @@
+ 
+        EDIT-NUMBER.
+            MOVE CVAR-NUM(WS-FOUND) TO WS-EDIT
+-           MOVE 2 TO WS-I
++           MOVE 1 TO WS-I
+            PERFORM UNTIL WS-EDIT(WS-I:1) NOT = SPACE
+                ADD 1 TO WS-I
+            END-PERFORM
+diff --git a/tests/unit/CISUBST.cut b/tests/unit/CISUBST.cut
+index c532b9d..1ba9b2b 100644
+--- a/tests/unit/CISUBST.cut
++++ b/tests/unit/CISUBST.cut
+@@ -86,6 +86,12 @@
+            EXPECT CSUB-STATUS TO BE "00"
+            EXPECT CSUB-OUT TO BE "2147483647."
+            EXPECT CSUB-OUT-LEN TO BE 11
++           MOVE "!LOW" TO CSUB-IN
++           SET CSUB-START TO TRUE
++           PERFORM SUBSTITUTE-VALUES
++           EXPECT CSUB-STATUS TO BE "00"
++           EXPECT CSUB-OUT TO BE "-2147483648"
++           EXPECT CSUB-OUT-LEN TO BE 11
+            MOVE "!z0,!Z0" TO CSUB-IN
+            SET CSUB-START TO TRUE
+            PERFORM SUBSTITUTE-VALUES

@@ -1,0 +1,146 @@
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 5fda848..4eb36fc 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -15,3 +15,4 @@ All notable changes to this project are documented here. The format is
+ - The GitHub Action (`action.yml`).
+ - The page, with cobjcl compiled to WebAssembly.
+ - `docs/COMMANDS.md`, the command reference.
++- The `ORD` function in expressions.
+diff --git a/specs/proposed/ord-function/DESIGN.md b/specs/implemented/ord-function/DESIGN.md
+similarity index 100%
+rename from specs/proposed/ord-function/DESIGN.md
+rename to specs/implemented/ord-function/DESIGN.md
+diff --git a/specs/implemented/ord-function/IMPLEMENTATION.md b/specs/implemented/ord-function/IMPLEMENTATION.md
+new file mode 100644
+index 0000000..1aab657
+--- /dev/null
++++ b/specs/implemented/ord-function/IMPLEMENTATION.md
+@@ -0,0 +1,5 @@
++# Implementation: ord-function
++
++- **Code:** `src/lib/CIEXPR.cbl` (FIND-FUNCTION, RUN-FUNCTION).
++- **Tests:** `tests/unit/CIORD.cut`.
++- **Deviations from the spec:** none.
+diff --git a/specs/proposed/ord-function/SPEC.md b/specs/implemented/ord-function/SPEC.md
+similarity index 97%
+rename from specs/proposed/ord-function/SPEC.md
+rename to specs/implemented/ord-function/SPEC.md
+index 7713a2b..2fafc02 100644
+--- a/specs/proposed/ord-function/SPEC.md
++++ b/specs/implemented/ord-function/SPEC.md
+@@ -1,7 +1,7 @@
+ ---
+ id: ord-function
+ title: The ORD function
+-status: approved
++status: implemented
+ owner: "@iladin"
+ approved_by: "@iladin"
+ interfaces: [CIEXPR]
+diff --git a/specs/proposed/ord-function/TEST-CASES.md b/specs/implemented/ord-function/TEST-CASES.md
+similarity index 55%
+rename from specs/proposed/ord-function/TEST-CASES.md
+rename to specs/implemented/ord-function/TEST-CASES.md
+index 39c23b8..16e4ac0 100644
+--- a/specs/proposed/ord-function/TEST-CASES.md
++++ b/specs/implemented/ord-function/TEST-CASES.md
+@@ -2,6 +2,6 @@
+ 
+ | ID | Case | Expected | Test |
+ |---|---|---|---|
+-| TC-ORD-001 | The first character of a text | 65, 97, 32; usable in arithmetic |  |
+-| TC-ORD-002 | Empty text, a number, two arguments | 18, 12, 18, at the function's column |  |
+-| TC-ORD-003 | A variable named ORD | its value |  |
++| TC-ORD-001 | The first character of a text | 65, 97, 32; usable in arithmetic | tests/unit/CIORD.cut |
++| TC-ORD-002 | Empty text, a number, two arguments | 18, 12, 18, at the function's column | tests/unit/CIORD.cut |
++| TC-ORD-003 | A variable named ORD | its value | tests/unit/CIORD.cut |
+diff --git a/specs/proposed/ord-function/IMPLEMENTATION.md b/specs/proposed/ord-function/IMPLEMENTATION.md
+deleted file mode 100644
+index 633351a..0000000
+--- a/specs/proposed/ord-function/IMPLEMENTATION.md
++++ /dev/null
+@@ -1,3 +0,0 @@
+-# Implementation: ord-function
+-
+-Not implemented yet.
+diff --git a/src/lib/CIEXPR.cbl b/src/lib/CIEXPR.cbl
+index 972a0cb..360d720 100644
+--- a/src/lib/CIEXPR.cbl
++++ b/src/lib/CIEXPR.cbl
+@@ -815,6 +815,7 @@
+                WHEN "DECIMAL"  MOVE "I" TO WS-SIGNATURE
+                WHEN "BOUND"    MOVE "B" TO WS-SIGNATURE
+                WHEN "LEN"      MOVE "S" TO WS-SIGNATURE
++               WHEN "ORD"      MOVE "S" TO WS-SIGNATURE
+                WHEN "UPS"      MOVE "S" TO WS-SIGNATURE
+                WHEN "DWNS"     MOVE "S" TO WS-SIGNATURE
+                WHEN "LTRIM"    MOVE "S" TO WS-SIGNATURE
+@@ -898,6 +899,16 @@
+                    PERFORM RETURN-TRUTH
+                WHEN "DECIMAL"
+                    PERFORM WRITE-DECIMAL
++               WHEN "ORD"
++                   IF VS-LEN(WS-A) = 0
++                       MOVE "18" TO WS-FAIL
++                   ELSE
++                       MOVE "I" TO VS-TYPE(WS-A)
++                       COMPUTE VS-NUM(WS-A) =
++                           FUNCTION ORD(VS-STR(WS-A)(1:1)) - 1
++                       MOVE SPACES TO VS-STR(WS-A)
++                       MOVE 0 TO VS-LEN(WS-A)
++                   END-IF
+                WHEN "LEN"
+                    MOVE "I" TO VS-TYPE(WS-A)
+                    MOVE VS-LEN(WS-A) TO VS-NUM(WS-A)
+diff --git a/tests/unit/CIORD.cut b/tests/unit/CIORD.cut
+new file mode 100644
+index 0000000..bb84019
+--- /dev/null
++++ b/tests/unit/CIORD.cut
+@@ -0,0 +1,45 @@
++      *> Unit tests for ORD in src/lib/CIEXPR.cbl (cutlass suite).
++       TESTSUITE "CIEXPR: the ORD function"
++       PROGRAM "../../src/lib/CIEXPR.cbl"
++
++       BEFORE-EACH
++           MOVE SPACES TO CVAR-TABLE CEXP-REC
++           MOVE 1 TO CVAR-COUNT
++           MOVE "ORD" TO CVAR-NAME(1)
++           MOVE "I" TO CVAR-TYPE(1)
++           MOVE 7 TO CVAR-NUM(1)
++           MOVE 0 TO CVAR-LEN(1)
++
++       TESTCASE "TC-ORD-001 the first character of a text"
++           MOVE 'ORD("A")' TO CEXP-TEXT
++           PERFORM EVALUATE-TEXT
++           EXPECT CEXP-STATUS TO BE "00"
++           EXPECT CEXP-NUM TO BE 65
++           MOVE 'ORD("a1")' TO CEXP-TEXT
++           PERFORM EVALUATE-TEXT
++           EXPECT CEXP-STATUS TO BE "00"
++           EXPECT CEXP-NUM TO BE 97
++           MOVE 'ORD(" ")+1' TO CEXP-TEXT
++           PERFORM EVALUATE-TEXT
++           EXPECT CEXP-STATUS TO BE "00"
++           EXPECT CEXP-NUM TO BE 33
++
++       TESTCASE "TC-ORD-002 arguments that are refused"
++           MOVE '1+ORD("")' TO CEXP-TEXT
++           PERFORM EVALUATE-TEXT
++           EXPECT CEXP-STATUS TO BE "18"
++           EXPECT CEXP-COLUMN TO BE 3
++           MOVE 'ORD(5)' TO CEXP-TEXT
++           PERFORM EVALUATE-TEXT
++           EXPECT CEXP-STATUS TO BE "12"
++           EXPECT CEXP-COLUMN TO BE 1
++           MOVE 'ORD("a","b")' TO CEXP-TEXT
++           PERFORM EVALUATE-TEXT
++           EXPECT CEXP-STATUS TO BE "18"
++           EXPECT CEXP-COLUMN TO BE 1
++
++       TESTCASE "TC-ORD-003 a variable named ORD"
++           MOVE 'ORD + ORD("A")' TO CEXP-TEXT
++           PERFORM EVALUATE-TEXT
++           EXPECT CEXP-STATUS TO BE "00"
++           EXPECT CEXP-NUM TO BE 72

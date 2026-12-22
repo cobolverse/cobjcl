@@ -1,0 +1,21 @@
+      *> Hidden test of the bug-lowest-number eval (cutlass suite).
+       TESTSUITE "CISUBST: the lowest number (hidden)"
+       PROGRAM "../../src/lib/CISUBST.cbl"
+
+       BEFORE-EACH
+           MOVE SPACES TO CVAR-TABLE CSUB-REC
+           MOVE 1 TO CVAR-COUNT
+           MOVE "X" TO CVAR-NAME(1)
+           MOVE "I" TO CVAR-TYPE(1)
+           MOVE 0 TO CVAR-LEN(1)
+
+       TESTCASE "TC-SUB-002 the lowest and the highest number"
+           MOVE -2147483648 TO CVAR-NUM(1)
+           MOVE "[!X]" TO CSUB-IN
+           SET CSUB-START TO TRUE
+           PERFORM SUBSTITUTE-VALUES
+           EXPECT CSUB-OUT TO BE "[-2147483648]"
+           MOVE 2147483647 TO CVAR-NUM(1)
+           SET CSUB-START TO TRUE
+           PERFORM SUBSTITUTE-VALUES
+           EXPECT CSUB-OUT TO BE "[2147483647]"
