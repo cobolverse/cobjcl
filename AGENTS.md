@@ -107,7 +107,8 @@ COBOL:
 - Stay inside what the whole toolchain supports: GnuCOBOL and cobol2rust
   (which runs coverage). That means no `COMP`/`BINARY` fields and no class
   conditions (`IS NUMERIC`) in `src/lib/` for now: compare against `"0"` and
-  `"9"`. `make coverage` fails if you cross the line.
+  `"9"`. No `FUNCTION`s, `SIGN` clauses or floating signs either; for capitals,
+  `INSPECT item COPY CIUPPER.` `make coverage` fails if you cross the line.
 
 Engineering:
 
