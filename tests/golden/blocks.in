@@ -1,0 +1,30 @@
+!JOB BLOCKS,MGR.ACME
+!COMMENT TC-JOB-004 IF, ELSEIF, ELSE, WHILE, nested
+!SETVAR N 0
+!WHILE N < 3
+!  SETVAR N N+1
+!  IF N = 1 THEN
+!    ECHO one
+!  ELSEIF N = 2 THEN
+!    ECHO two
+!    IF FALSE
+!      WHILE TRUE
+!        ECHO never
+!      ENDWHILE
+!      IF 1/0 = 1
+!      ELSE
+!      ENDIF
+!    ENDIF
+!  ELSE
+!    ECHO many
+!  ENDIF
+!ENDWHILE
+!IF FALSE THEN
+!  ECHO no
+!ELSEIF FALSE
+!  ECHO no
+!ELSE
+!  ECHO last
+!ENDIF
+!ECHO ![N * 10]
+!EOJ

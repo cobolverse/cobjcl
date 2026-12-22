@@ -1,0 +1,13 @@
+!JOB PARENT,MGR.ACME
+!COMMENT TC-JOB-013 STREAM: from a file, from the job, another character
+!STREAM LATER.JOB
+!STREAM ,#
+#JOB INNER,MGR.ACME
+#ECHO inner
+#EOJ
+!CONTINUE
+!STREAM NOSUCH
+!STREAM NOJOB.JOB
+!STREAM LONG.JOB
+!ECHO parent ends first
+!EOJ

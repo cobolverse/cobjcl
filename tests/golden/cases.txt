@@ -1,0 +1,20 @@
+# Which spec case each golden test proves (specs/implemented/job-runner).
+payroll        TC-JOB-001
+monthend       TC-JOB-002
+inline         TC-JOB-003
+blocks         TC-JOB-004
+block_errors   TC-JOB-005
+variables      TC-JOB-006
+jcws           TC-JOB-007
+files          TC-JOB-008
+equations      TC-JOB-009
+programs       TC-JOB-010
+compiles       TC-JOB-011
+text_and_time  TC-JOB-012
+streams        TC-JOB-013
+flush          TC-JOB-014
+logon          TC-JOB-015
+no_job         TC-JOB-016
+colon          TC-JOB-017
+no_root bad_option two_files no_file version  TC-JOB-018
+long_line      TC-JOB-019

@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: MIT
+# What action.yml runs: build cobjcl once per runner, stream the job, and
+# hand GitHub its outputs, annotations and summary.
+# Contract: specs/implemented/github-action/SPEC.md
+set -uo pipefail
+
+here=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+tmp=${RUNNER_TEMP:-/tmp}/cobjcl
+output=${GITHUB_OUTPUT:-/dev/null}
+mkdir -p "$tmp"
+
+fail() {
+  echo "::error title=cobjcl::$1"
+  exit 2
+}
+
+[ -f "${COBJCL_JOB:-}" ] || fail "There is no job file '${COBJCL_JOB:-}'."
+[ -d "${COBJCL_ROOT:-.}" ] || fail "There is no directory '$COBJCL_ROOT'."
+root=$(cd "${COBJCL_ROOT:-.}" && pwd)
+
+if [ ! -x "$tmp/cobjcl" ]; then
+  COB_CFLAGS=-pipe cobc -x -I "$here/src/copy" -o "$tmp/cobjcl" \
+    "$here"/src/app/*.cbl "$here"/src/lib/*.cbl \
+    || fail "cobjcl did not compile. It needs GnuCOBOL 3.1 or later."
+fi
+
+args=(--root "$root" --char "${COBJCL_CHAR:-!}")
+while IFS= read -r line; do
+  line=${line%$'\r'}
+  [ -n "${line// /}" ] && args+=(--var "$line")
+done <<< "${COBJCL_VARS:-}"
+
+listing=$(mktemp "$tmp/listing.XXXXXX")
+result=$(mktemp "$tmp/result.XXXXXX")
+export COBJCL_RESULT=$result COBJCL_ANNOTATE=$COBJCL_JOB
+"$tmp/cobjcl" "${args[@]}" "$COBJCL_JOB" | tee "$listing"
+status=${PIPESTATUS[0]}
+
+{
+  cat "$result"
+  echo "listing=$listing"
+  echo "spool=$root/HPSPOOL/OUT"
+} >> "$output"
+
+# The listing is text, never markup: & and < are escaped. A summary may be
+# 1 MiB, so a longer listing is cut and says so.
+if [ "${COBJCL_SUMMARY:-true}" = true ] && [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+  {
+    echo "### \$STDLIST of $(basename "$COBJCL_JOB")"
+    echo '<pre>'
+    grep -v '^::error file=' "$listing" | head -c 900000 \
+      | sed -e 's/&/\&amp;/g' -e 's/</\&lt;/g'
+    [ "$(wc -c < "$listing")" -gt 900000 ] && printf '\n(cut: the rest is in the log)\n'
+    echo '</pre>'
+  } >> "$GITHUB_STEP_SUMMARY"
+fi
+exit "$status"

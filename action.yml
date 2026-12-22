@@ -1,0 +1,69 @@
+name: 'cobjcl: HP 3000 job streams'
+description: 'Run an HP 3000 (MPE/iX) job stream as a GitHub Actions step: !JOB, !RUN, !FILE, !IF, JCWs, spool files. The runner is a COBOL program.'
+author: 'iladin'
+branding:
+  icon: 'printer'
+  color: 'green'
+
+inputs:
+  job:
+    description: 'Path to the job stream (a file with !JOB ... !EOJ).'
+    required: true
+  root:
+    description: 'The directory that holds the accounts: PAY.DATA.ACME is ROOT/ACME/DATA/PAY.'
+    required: false
+    default: '.'
+  vars:
+    description: 'Job variables to set before the first command, one NAME=VALUE per line.'
+    required: false
+    default: ''
+  char:
+    description: 'The character that starts a command, if it is not !.'
+    required: false
+    default: '!'
+  cobc-flags:
+    description: 'Extra flags for COB85XLK and COB85XLG, such as -free.'
+    required: false
+    default: ''
+  summary:
+    description: 'Put $STDLIST, the listing, in the job summary: true or false.'
+    required: false
+    default: 'true'
+
+outputs:
+  status:
+    description: 'ok, or flushed if an error ended a job.'
+    value: ${{ steps.run.outputs.status }}
+  jcw:
+    description: 'The JCW variable at the end of the last job.'
+    value: ${{ steps.run.outputs.jcw }}
+  cierror:
+    description: 'CIERROR at the end of the last job.'
+    value: ${{ steps.run.outputs.cierror }}
+  vars:
+    description: 'JSON object of the last job''s own variables, as text. Read with fromJSON(steps.<id>.outputs.vars).NAME.'
+    value: ${{ steps.run.outputs.vars }}
+  listing:
+    description: 'Path of a file with the listing, to upload or read.'
+    value: ${{ steps.run.outputs.listing }}
+  spool:
+    description: 'Path of the directory with the spool files (;DEV=LP).'
+    value: ${{ steps.run.outputs.spool }}
+
+runs:
+  using: composite
+  steps:
+    # With no program, punchcard only installs GnuCOBOL.
+    - name: Mount the tape
+      uses: cobolverse/punchcard@bebd6187a673227a49b9890ec3f2acb283a7d533 # main 2026-12-20
+    - name: Stream the job
+      id: run
+      shell: bash
+      env:
+        COBJCL_JOB: ${{ inputs.job }}
+        COBJCL_ROOT: ${{ inputs.root }}
+        COBJCL_VARS: ${{ inputs.vars }}
+        COBJCL_CHAR: ${{ inputs.char }}
+        COBJCL_COBFLAGS: ${{ inputs.cobc-flags }}
+        COBJCL_SUMMARY: ${{ inputs.summary }}
+      run: '"$GITHUB_ACTION_PATH/bin/cobjcl-action"'

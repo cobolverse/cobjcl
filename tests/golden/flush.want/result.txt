@@ -1,0 +1,4 @@
+status=flushed
+jcw=0
+cierror=975
+vars={"JCW":"0","CIERROR":"975","GIVEN":"7","TEXT":"x=y","SAID":"a \"quote\" \\ and","N":"5"}

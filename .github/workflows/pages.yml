@@ -1,0 +1,77 @@
+# The explorer page (site/ + data from explorer/build.py) on GitHub Pages.
+# Every example goes through every compiler here, so the page shows what
+# the compilers really did, never typed-in output. Pull requests build it
+# (--strict: every compiler present, GnuCOBOL accepts every example) and
+# keep it as an artifact; main deploys it.
+#
+# Pinned compilers (bump the SHAs to pick up new versions):
+#   cobol2rust  cobolverse/cobol2rust  (also runs live on the page)
+#   ourobol     cobolverse/ourobol     (bootstrapped here with gcobol 16)
+name: Pages
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  COBOL2RUST_SHA: be2598114c3afd05198ee59b0c7dd0b00a35faac  # main 2026-12-20
+  OUROBOL_SHA: fe6370a263e115aeaf0c03265cba86f54cfc7021     # main 2026-12-20
+
+jobs:
+  build:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: cobolverse/cobol2rust
+          ref: ${{ env.COBOL2RUST_SHA }}
+          path: deps/cobol2rust
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: cobolverse/ourobol
+          ref: ${{ env.OUROBOL_SHA }}
+          path: deps/ourobol
+          persist-credentials: false
+      - name: Toolchain (GnuCOBOL 3.2, gcobol 16, rustc)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq gnucobol3 gcobol-16 rustc python3-yaml
+      - name: Bootstrap ourobol
+        run: make -C deps/ourobol
+      - name: Build the explorer
+        run: |
+          make build
+          python3 explorer/build.py --strict \
+            --cobol2rust deps/cobol2rust --ourobol deps/ourobol
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: build/site
+
+  deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

@@ -1,0 +1,2029 @@
+      *> Unit tests for src/lib/CIEXPR.cbl (cutlass suite).
+      *> Cases: specs/implemented/expressions/TEST-CASES.md.
+      *> The variables are N = 5, CO = "Acme", YES = TRUE and one with the
+      *> longest name there can be.
+       TESTSUITE "CIEXPR: command interpreter expressions"
+       PROGRAM "../../src/lib/CIEXPR.cbl"
+
+       BEFORE-EACH
+           MOVE SPACES TO CVAR-TABLE CEXP-REC
+           MOVE 4 TO CVAR-COUNT
+           MOVE "N" TO CVAR-NAME(1)
+           MOVE "I" TO CVAR-TYPE(1)
+           MOVE 5 TO CVAR-NUM(1)
+           MOVE 0 TO CVAR-LEN(1)
+           MOVE "CO" TO CVAR-NAME(2)
+           MOVE "S" TO CVAR-TYPE(2)
+           MOVE 0 TO CVAR-NUM(2)
+           MOVE 4 TO CVAR-LEN(2)
+           MOVE "Acme" TO CVAR-STR(2)
+           MOVE "YES" TO CVAR-NAME(3)
+           MOVE "B" TO CVAR-TYPE(3)
+           MOVE 1 TO CVAR-NUM(3)
+           MOVE 0 TO CVAR-LEN(3)
+           MOVE "A_NAME_THAT_IS_32_CHARACTERS_OK_" TO CVAR-NAME(4)
+           MOVE "I" TO CVAR-TYPE(4)
+           MOVE 32 TO CVAR-NUM(4)
+           MOVE 0 TO CVAR-LEN(4)
+
+       TESTCASE "TC-EXPR-001 numbers in three bases"
+           MOVE "31" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "I"
+           EXPECT CEXP-NUM TO BE 31
+           MOVE "$1F" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "I"
+           EXPECT CEXP-NUM TO BE 31
+           MOVE "$1f" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "I"
+           EXPECT CEXP-NUM TO BE 31
+           MOVE "%37" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "I"
+           EXPECT CEXP-NUM TO BE 31
+           MOVE "0" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "I"
+           EXPECT CEXP-NUM TO BE 0
+           MOVE "2147483647" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "I"
+           EXPECT CEXP-NUM TO BE 2147483647
+           MOVE "$7FFFFFFF" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "I"
+           EXPECT CEXP-NUM TO BE 2147483647
+           MOVE "2147483648" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "14"
+           EXPECT CEXP-COLUMN TO BE 1
+           MOVE "$" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "10"
+           EXPECT CEXP-COLUMN TO BE 1
+           MOVE "%8" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "10"
+           EXPECT CEXP-COLUMN TO BE 1
+           MOVE "9a" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "10"
+           EXPECT CEXP-COLUMN TO BE 2
+           MOVE "%" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "10"
+           EXPECT CEXP-COLUMN TO BE 1
+           MOVE "$g" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "10"
+           EXPECT CEXP-COLUMN TO BE 1
+           MOVE "  7" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "I"
+           EXPECT CEXP-NUM TO BE 7
+           MOVE "12$" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "10"
+           EXPECT CEXP-COLUMN TO BE 3
+           MOVE "$9A" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "I"
+           EXPECT CEXP-NUM TO BE 154
+           MOVE "1000000000000000000000" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "14"
+           EXPECT CEXP-COLUMN TO BE 1
+
+       TESTCASE "TC-EXPR-002 text in either quote, a doubled quote inside"
+           MOVE '"abc"' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "S"
+           EXPECT CEXP-LEN TO BE 3
+           EXPECT CEXP-STR TO BE "abc"
+           MOVE "'a""b'" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "S"
+           EXPECT CEXP-LEN TO BE 3
+           EXPECT CEXP-STR TO BE 'a"b'
+           MOVE '"a""b"' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "S"
+           EXPECT CEXP-LEN TO BE 3
+           EXPECT CEXP-STR TO BE 'a"b'
+           MOVE '""' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "S"
+           EXPECT CEXP-LEN TO BE 0
+           EXPECT CEXP-STR TO BE SPACES
+           MOVE '" x "' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "S"
+           EXPECT CEXP-LEN TO BE 3
+           EXPECT CEXP-STR TO BE " x "
+           MOVE '"abc' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "16"
+           EXPECT CEXP-COLUMN TO BE 1
+           MOVE "''''" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "S"
+           EXPECT CEXP-LEN TO BE 1
+           EXPECT CEXP-STR TO BE "'"
+           MOVE '1 + "ab' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "16"
+           EXPECT CEXP-COLUMN TO BE 5
+
+       TESTCASE "TC-EXPR-003 variables, TRUE and FALSE"
+           MOVE "N" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "I"
+           EXPECT CEXP-NUM TO BE 5
+           MOVE "n" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "I"
+           EXPECT CEXP-NUM TO BE 5
+           MOVE "CO" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "S"
+           EXPECT CEXP-LEN TO BE 4
+           EXPECT CEXP-STR TO BE "Acme"
+           MOVE "yes" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "B"
+           EXPECT CEXP-NUM TO BE 1
+           MOVE "TRUE" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "B"
+           EXPECT CEXP-NUM TO BE 1
+           MOVE "false" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "B"
+           EXPECT CEXP-NUM TO BE 0
+           MOVE "NOPE" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "11"
+           EXPECT CEXP-COLUMN TO BE 1
+           MOVE "1 + _X" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "11"
+           EXPECT CEXP-COLUMN TO BE 5
+           MOVE "A_NAME_THAT_IS_32_CHARACTERS_OK_" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "I"
+           EXPECT CEXP-NUM TO BE 32
+           MOVE "A_NAME_THAT_IS_32_CHARACTERS_OK_X" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "11"
+           EXPECT CEXP-COLUMN TO BE 1
+
+       TESTCASE "TC-EXPR-004 JCW words"
+           MOVE "OK" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "I"
+           EXPECT CEXP-NUM TO BE 0
+           MOVE "WARN" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "I"
+           EXPECT CEXP-NUM TO BE 16384
+           MOVE "FATAL" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "I"
+           EXPECT CEXP-NUM TO BE 32768
+           MOVE "SYSTEM" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "I"
+           EXPECT CEXP-NUM TO BE 49152
+           MOVE "WARN5" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "I"
+           EXPECT CEXP-NUM TO BE 16389
+           MOVE "fatal12" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "I"
+           EXPECT CEXP-NUM TO BE 32780
+           MOVE "OK7" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "I"
+           EXPECT CEXP-NUM TO BE 7
+           MOVE "SYSTEM1" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "I"
+           EXPECT CEXP-NUM TO BE 49153
+           MOVE "SYSTEM16383" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "I"
+           EXPECT CEXP-NUM TO BE 65535
+           MOVE "SYSTEM16384" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "11"
+           EXPECT CEXP-COLUMN TO BE 1
+           MOVE "OK16383" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "I"
+           EXPECT CEXP-NUM TO BE 16383
+           MOVE "WARN12345" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "I"
+           EXPECT CEXP-NUM TO BE 28729
+           MOVE "OK00001" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "I"
+           EXPECT CEXP-NUM TO BE 1
+           MOVE "OK000001" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "11"
+           EXPECT CEXP-COLUMN TO BE 1
+           MOVE "OKAY" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "11"
+           EXPECT CEXP-COLUMN TO BE 1
+           MOVE "WARN1X" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "11"
+           EXPECT CEXP-COLUMN TO BE 1
+           MOVE "WARNING" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "11"
+           EXPECT CEXP-COLUMN TO BE 1
+           MOVE "OK_" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "11"
+           EXPECT CEXP-COLUMN TO BE 1
+           MOVE "FATAL90" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "I"
+           EXPECT CEXP-NUM TO BE 32858
+
+       TESTCASE "TC-EXPR-005 what binds tighter"
+           MOVE "1+2*3" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "I"
+           EXPECT CEXP-NUM TO BE 7
+           MOVE "(1+2)*3" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "I"
+           EXPECT CEXP-NUM TO BE 9
+           MOVE "2*3^2" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "I"
+           EXPECT CEXP-NUM TO BE 18
+           MOVE "10-3-2" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "I"
+           EXPECT CEXP-NUM TO BE 5
+           MOVE "2^3^2" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "I"
+           EXPECT CEXP-NUM TO BE 64
+           MOVE "-2^2" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "I"
+           EXPECT CEXP-NUM TO BE 4
+           MOVE "- - 3" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "I"
+           EXPECT CEXP-NUM TO BE 3
+           MOVE "+4" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "I"
+           EXPECT CEXP-NUM TO BE 4
+           MOVE "2*-3" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "I"
+           EXPECT CEXP-NUM TO BE -6
+           MOVE "7-2+1" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "I"
+           EXPECT CEXP-NUM TO BE 6
+           MOVE "20/5*2" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "I"
+           EXPECT CEXP-NUM TO BE 8
+           MOVE "17 mod 5 + 1" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "I"
+           EXPECT CEXP-NUM TO BE 3
+           MOVE "1+9 MOD 5" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "I"
+           EXPECT CEXP-NUM TO BE 5
+           MOVE "TRUE OR FALSE AND FALSE" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "B"
+           EXPECT CEXP-NUM TO BE 1
+           MOVE "TRUE OR TRUE XOR TRUE" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "B"
+           EXPECT CEXP-NUM TO BE 1
+           MOVE "TRUE XOR TRUE AND FALSE" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "B"
+           EXPECT CEXP-NUM TO BE 1
+           MOVE "NOT FALSE AND FALSE" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "B"
+           EXPECT CEXP-NUM TO BE 0
+           MOVE "NOT 1=2" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "B"
+           EXPECT CEXP-NUM TO BE 1
+           MOVE "1+1=2" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "B"
+           EXPECT CEXP-NUM TO BE 1
+           MOVE "1=1 AND 2=2" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "B"
+           EXPECT CEXP-NUM TO BE 1
+           MOVE "N>4 AND N<6" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "B"
+           EXPECT CEXP-NUM TO BE 1
+           MOVE "FALSE XOR FALSE OR TRUE" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "B"
+           EXPECT CEXP-NUM TO BE 1
+
+       TESTCASE "TC-EXPR-006 arithmetic"
+           MOVE "7/2" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "I"
+           EXPECT CEXP-NUM TO BE 3
+           MOVE "-7/2" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "I"
+           EXPECT CEXP-NUM TO BE -3
+           MOVE "7 MOD 3" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "I"
+           EXPECT CEXP-NUM TO BE 1
+           MOVE "-7 MOD 3" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "I"
+           EXPECT CEXP-NUM TO BE 2
+           MOVE "7 MOD -3" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "I"
+           EXPECT CEXP-NUM TO BE -2
+           MOVE "MOD(7,3)" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "I"
+           EXPECT CEXP-NUM TO BE 1
+           MOVE "6 MOD 3" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "I"
+           EXPECT CEXP-NUM TO BE 0
+           MOVE "2^10" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "I"
+           EXPECT CEXP-NUM TO BE 1024
+           MOVE "2^30" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "I"
+           EXPECT CEXP-NUM TO BE 1073741824
+           MOVE "2^31" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "14"
+           EXPECT CEXP-COLUMN TO BE 2
+           MOVE "5^0" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "I"
+           EXPECT CEXP-NUM TO BE 1
+           MOVE "5^1" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "I"
+           EXPECT CEXP-NUM TO BE 5
+           MOVE "5^-1" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "I"
+           EXPECT CEXP-NUM TO BE 0
+           MOVE "1^99" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "I"
+           EXPECT CEXP-NUM TO BE 1
+           MOVE "-1^5" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "I"
+           EXPECT CEXP-NUM TO BE -1
+           MOVE "-1^4" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "I"
+           EXPECT CEXP-NUM TO BE 1
+           MOVE "0^3" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "I"
+           EXPECT CEXP-NUM TO BE 0
+           MOVE "0^0" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "I"
+           EXPECT CEXP-NUM TO BE 1
+           MOVE "0^4" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "I"
+           EXPECT CEXP-NUM TO BE 0
+           MOVE "-2^31" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "I"
+           EXPECT CEXP-NUM TO BE -2147483648
+           MOVE "1^-3" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "I"
+           EXPECT CEXP-NUM TO BE 1
+           MOVE "-1^-3" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "I"
+           EXPECT CEXP-NUM TO BE -1
+           MOVE "3^100" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "14"
+           EXPECT CEXP-COLUMN TO BE 2
+           MOVE "100-7" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "I"
+           EXPECT CEXP-NUM TO BE 93
+           MOVE "6*7" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "I"
+           EXPECT CEXP-NUM TO BE 42
+           MOVE "-1^-2" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "I"
+           EXPECT CEXP-NUM TO BE 1
+
+       TESTCASE "TC-EXPR-007 division by zero and results over 32 bits"
+           MOVE "1/0" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "13"
+           EXPECT CEXP-COLUMN TO BE 2
+           MOVE "5 MOD 0" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "13"
+           EXPECT CEXP-COLUMN TO BE 3
+           MOVE "MOD(5,0)" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "13"
+           EXPECT CEXP-COLUMN TO BE 1
+           MOVE "0^-1" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "13"
+           EXPECT CEXP-COLUMN TO BE 2
+           MOVE "2147483647+1" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "14"
+           EXPECT CEXP-COLUMN TO BE 11
+           MOVE "-2147483647-2" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "14"
+           EXPECT CEXP-COLUMN TO BE 12
+           MOVE "-2147483647-1" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "I"
+           EXPECT CEXP-NUM TO BE -2147483648
+           MOVE "65536*65536" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "14"
+           EXPECT CEXP-COLUMN TO BE 6
+           MOVE "-(-2147483647-1)" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "14"
+           EXPECT CEXP-COLUMN TO BE 1
+           MOVE "ABS(-2147483647-1)" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "14"
+           EXPECT CEXP-COLUMN TO BE 1
+           MOVE "-65536*65536" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "14"
+           EXPECT CEXP-COLUMN TO BE 7
+           MOVE "2147483647*2147483647" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "14"
+           EXPECT CEXP-COLUMN TO BE 11
+
+       TESTCASE "TC-EXPR-008 comparisons of numbers"
+           MOVE "1<2" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "B"
+           EXPECT CEXP-NUM TO BE 1
+           MOVE "2<1" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "B"
+           EXPECT CEXP-NUM TO BE 0
+           MOVE "1<1" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "B"
+           EXPECT CEXP-NUM TO BE 0
+           MOVE "1<=1" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "B"
+           EXPECT CEXP-NUM TO BE 1
+           MOVE "2<=1" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "B"
+           EXPECT CEXP-NUM TO BE 0
+           MOVE "1<=2" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "B"
+           EXPECT CEXP-NUM TO BE 1
+           MOVE "2>1" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "B"
+           EXPECT CEXP-NUM TO BE 1
+           MOVE "1>1" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "B"
+           EXPECT CEXP-NUM TO BE 0
+           MOVE "1>2" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "B"
+           EXPECT CEXP-NUM TO BE 0
+           MOVE "1>=1" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "B"
+           EXPECT CEXP-NUM TO BE 1
+           MOVE "1>=2" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "B"
+           EXPECT CEXP-NUM TO BE 0
+           MOVE "2>=1" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "B"
+           EXPECT CEXP-NUM TO BE 1
+           MOVE "1=1" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "B"
+           EXPECT CEXP-NUM TO BE 1
+           MOVE "1=2" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "B"
+           EXPECT CEXP-NUM TO BE 0
+           MOVE "1<>2" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "B"
+           EXPECT CEXP-NUM TO BE 1
+           MOVE "2<>1" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "B"
+           EXPECT CEXP-NUM TO BE 1
+           MOVE "1<>1" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "B"
+           EXPECT CEXP-NUM TO BE 0
+
+       TESTCASE "TC-EXPR-009 comparisons of texts"
+           MOVE '"a"="a"' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "B"
+           EXPECT CEXP-NUM TO BE 1
+           MOVE '"a"="b"' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "B"
+           EXPECT CEXP-NUM TO BE 0
+           MOVE '"A"="a"' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "B"
+           EXPECT CEXP-NUM TO BE 0
+           MOVE '"a"<"b"' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "B"
+           EXPECT CEXP-NUM TO BE 1
+           MOVE '"b"<"a"' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "B"
+           EXPECT CEXP-NUM TO BE 0
+           MOVE '"b">"a"' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "B"
+           EXPECT CEXP-NUM TO BE 1
+           MOVE '"a">"b"' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "B"
+           EXPECT CEXP-NUM TO BE 0
+           MOVE '"a"="a "' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "B"
+           EXPECT CEXP-NUM TO BE 0
+           MOVE '"a"<"a "' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "B"
+           EXPECT CEXP-NUM TO BE 1
+           MOVE '"a "<"a"' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "B"
+           EXPECT CEXP-NUM TO BE 0
+           MOVE '"a ">"a"' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "B"
+           EXPECT CEXP-NUM TO BE 1
+           MOVE '"a">"a "' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "B"
+           EXPECT CEXP-NUM TO BE 0
+           MOVE '""=""' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "B"
+           EXPECT CEXP-NUM TO BE 1
+           MOVE '"ab"<="b"' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "B"
+           EXPECT CEXP-NUM TO BE 1
+           MOVE '"b">="ab"' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "B"
+           EXPECT CEXP-NUM TO BE 1
+           MOVE '"a"<>"a"' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "B"
+           EXPECT CEXP-NUM TO BE 0
+           MOVE '"a">"a"' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "B"
+           EXPECT CEXP-NUM TO BE 0
+           MOVE '"a"<"a"' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "B"
+           EXPECT CEXP-NUM TO BE 0
+
+       TESTCASE "TC-EXPR-010 truth values"
+           MOVE "TRUE=TRUE" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "B"
+           EXPECT CEXP-NUM TO BE 1
+           MOVE "TRUE<>TRUE" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "B"
+           EXPECT CEXP-NUM TO BE 0
+           MOVE "TRUE=FALSE" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "B"
+           EXPECT CEXP-NUM TO BE 0
+           MOVE "FALSE<>TRUE" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "B"
+           EXPECT CEXP-NUM TO BE 1
+           MOVE "TRUE<FALSE" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "12"
+           EXPECT CEXP-COLUMN TO BE 5
+           MOVE "TRUE>=FALSE" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "12"
+           EXPECT CEXP-COLUMN TO BE 5
+           MOVE "TRUE AND TRUE" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "B"
+           EXPECT CEXP-NUM TO BE 1
+           MOVE "TRUE AND FALSE" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "B"
+           EXPECT CEXP-NUM TO BE 0
+           MOVE "FALSE AND TRUE" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "B"
+           EXPECT CEXP-NUM TO BE 0
+           MOVE "FALSE OR TRUE" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "B"
+           EXPECT CEXP-NUM TO BE 1
+           MOVE "FALSE OR FALSE" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "B"
+           EXPECT CEXP-NUM TO BE 0
+           MOVE "TRUE XOR TRUE" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "B"
+           EXPECT CEXP-NUM TO BE 0
+           MOVE "TRUE XOR FALSE" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "B"
+           EXPECT CEXP-NUM TO BE 1
+           MOVE "FALSE XOR FALSE" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "B"
+           EXPECT CEXP-NUM TO BE 0
+           MOVE "NOT TRUE" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "B"
+           EXPECT CEXP-NUM TO BE 0
+           MOVE "NOT(FALSE)" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "B"
+           EXPECT CEXP-NUM TO BE 1
+           MOVE "NOT NOT TRUE" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "B"
+           EXPECT CEXP-NUM TO BE 1
+
+       TESTCASE "TC-EXPR-011 types that do not go together"
+           MOVE '1+"a"' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "12"
+           EXPECT CEXP-COLUMN TO BE 2
+           MOVE '1="1"' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "12"
+           EXPECT CEXP-COLUMN TO BE 2
+           MOVE "NOT 1" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "12"
+           EXPECT CEXP-COLUMN TO BE 1
+           MOVE "NOT CO" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "12"
+           EXPECT CEXP-COLUMN TO BE 1
+           MOVE '-"a"' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "12"
+           EXPECT CEXP-COLUMN TO BE 1
+           MOVE "-TRUE" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "12"
+           EXPECT CEXP-COLUMN TO BE 1
+           MOVE "+CO" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "12"
+           EXPECT CEXP-COLUMN TO BE 1
+           MOVE "1 AND 2" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "12"
+           EXPECT CEXP-COLUMN TO BE 3
+           MOVE "1 OR 1" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "12"
+           EXPECT CEXP-COLUMN TO BE 3
+           MOVE "TRUE+FALSE" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "12"
+           EXPECT CEXP-COLUMN TO BE 5
+           MOVE '"a"*"b"' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "12"
+           EXPECT CEXP-COLUMN TO BE 4
+           MOVE '"a" AND "b"' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "12"
+           EXPECT CEXP-COLUMN TO BE 5
+           MOVE "TRUE AND 1" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "12"
+           EXPECT CEXP-COLUMN TO BE 6
+           MOVE "FALSE OR 1" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "12"
+           EXPECT CEXP-COLUMN TO BE 7
+           MOVE "TRUE*FALSE" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "12"
+           EXPECT CEXP-COLUMN TO BE 5
+           MOVE "0 AND 1" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "12"
+           EXPECT CEXP-COLUMN TO BE 3
+           MOVE "1 XOR 1" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "12"
+           EXPECT CEXP-COLUMN TO BE 3
+           MOVE "TRUE/TRUE" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "12"
+           EXPECT CEXP-COLUMN TO BE 5
+           MOVE "+N" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "I"
+           EXPECT CEXP-NUM TO BE 5
+
+       TESTCASE "TC-EXPR-012 joining and cutting text"
+           MOVE '"ab"+"cd"' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "S"
+           EXPECT CEXP-LEN TO BE 4
+           EXPECT CEXP-STR TO BE "abcd"
+           MOVE '"ab "+"cd"' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "S"
+           EXPECT CEXP-LEN TO BE 5
+           EXPECT CEXP-STR TO BE "ab cd"
+           MOVE 'CO+""' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "S"
+           EXPECT CEXP-LEN TO BE 4
+           EXPECT CEXP-STR TO BE "Acme"
+           MOVE '""+CO' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "S"
+           EXPECT CEXP-LEN TO BE 4
+           EXPECT CEXP-STR TO BE "Acme"
+           MOVE '"abcabc"-"bc"' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "S"
+           EXPECT CEXP-LEN TO BE 4
+           EXPECT CEXP-STR TO BE "aabc"
+           MOVE '"abc"-"x"' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "S"
+           EXPECT CEXP-LEN TO BE 3
+           EXPECT CEXP-STR TO BE "abc"
+           MOVE '"abc"-"abc"' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "S"
+           EXPECT CEXP-LEN TO BE 0
+           EXPECT CEXP-STR TO BE SPACES
+           MOVE '"abc"-""' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "S"
+           EXPECT CEXP-LEN TO BE 3
+           EXPECT CEXP-STR TO BE "abc"
+           MOVE '"abc"-"ab"' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "S"
+           EXPECT CEXP-LEN TO BE 1
+           EXPECT CEXP-STR TO BE "c"
+           MOVE '"abc"-"abcd"' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "S"
+           EXPECT CEXP-LEN TO BE 3
+           EXPECT CEXP-STR TO BE "abc"
+           MOVE '"a"-"bc"+"d"' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "S"
+           EXPECT CEXP-LEN TO BE 2
+           EXPECT CEXP-STR TO BE "ad"
+           MOVE '"abc"-"c"' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "S"
+           EXPECT CEXP-LEN TO BE 2
+           EXPECT CEXP-STR TO BE "ab"
+           MOVE '"abc"-"bcd"' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "S"
+           EXPECT CEXP-LEN TO BE 3
+           EXPECT CEXP-STR TO BE "abc"
+
+       TESTCASE "TC-EXPR-013 AND and OR look at the right side only if they must"
+           MOVE "BOUND(X) AND X>1" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "B"
+           EXPECT CEXP-NUM TO BE 0
+           MOVE "BOUND(N) AND N>1" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "B"
+           EXPECT CEXP-NUM TO BE 1
+           MOVE "TRUE OR X>1" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "B"
+           EXPECT CEXP-NUM TO BE 1
+           MOVE "FALSE OR X>1" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "11"
+           EXPECT CEXP-COLUMN TO BE 10
+           MOVE "TRUE AND X=1" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "11"
+           EXPECT CEXP-COLUMN TO BE 10
+           MOVE "X=1 OR TRUE" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "11"
+           EXPECT CEXP-COLUMN TO BE 1
+           MOVE "TRUE OR 1/0=1" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "B"
+           EXPECT CEXP-NUM TO BE 1
+           MOVE "X AND FALSE" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "11"
+           EXPECT CEXP-COLUMN TO BE 1
+           MOVE "NOT X" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "11"
+           EXPECT CEXP-COLUMN TO BE 5
+           MOVE "-X" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "11"
+           EXPECT CEXP-COLUMN TO BE 2
+           MOVE "TRUE XOR X" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "11"
+           EXPECT CEXP-COLUMN TO BE 10
+           MOVE "FALSE AND 1/0=1" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "B"
+           EXPECT CEXP-NUM TO BE 0
+           MOVE "BOUND(NO) OR TRUE" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "B"
+           EXPECT CEXP-NUM TO BE 1
+           MOVE "(X)" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "11"
+           EXPECT CEXP-COLUMN TO BE 2
+           MOVE "FALSE XOR X" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "11"
+           EXPECT CEXP-COLUMN TO BE 11
+
+       TESTCASE "TC-EXPR-014 a syntax error names its column"
+           MOVE SPACES TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "10"
+           EXPECT CEXP-COLUMN TO BE 281
+           MOVE "1+" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "10"
+           EXPECT CEXP-COLUMN TO BE 281
+           MOVE "1 2" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "10"
+           EXPECT CEXP-COLUMN TO BE 3
+           MOVE "1+*2" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "10"
+           EXPECT CEXP-COLUMN TO BE 3
+           MOVE ")" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "10"
+           EXPECT CEXP-COLUMN TO BE 1
+           MOVE "(1" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "15"
+           EXPECT CEXP-COLUMN TO BE 1
+           MOVE "1)" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "15"
+           EXPECT CEXP-COLUMN TO BE 2
+           MOVE "(1))" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "15"
+           EXPECT CEXP-COLUMN TO BE 4
+           MOVE "1,2" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "10"
+           EXPECT CEXP-COLUMN TO BE 2
+           MOVE "(1,2)" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "10"
+           EXPECT CEXP-COLUMN TO BE 3
+           MOVE "()" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "10"
+           EXPECT CEXP-COLUMN TO BE 2
+           MOVE "1 # 2" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "10"
+           EXPECT CEXP-COLUMN TO BE 3
+           MOVE "1 PLUS 2" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "10"
+           EXPECT CEXP-COLUMN TO BE 3
+           MOVE "LEN(,)" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "10"
+           EXPECT CEXP-COLUMN TO BE 5
+           MOVE "2*(3+(4" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "15"
+           EXPECT CEXP-COLUMN TO BE 6
+           MOVE "1 = = 1" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "10"
+           EXPECT CEXP-COLUMN TO BE 5
+           MOVE "1!=2" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "10"
+           EXPECT CEXP-COLUMN TO BE 2
+           MOVE "1 &" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "10"
+           EXPECT CEXP-COLUMN TO BE 3
+           MOVE "1=" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "10"
+           EXPECT CEXP-COLUMN TO BE 281
+           MOVE "1>" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "10"
+           EXPECT CEXP-COLUMN TO BE 281
+           MOVE "1<" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "10"
+           EXPECT CEXP-COLUMN TO BE 281
+           MOVE "1 ANDY 2" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "10"
+           EXPECT CEXP-COLUMN TO BE 3
+           MOVE "@" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "10"
+           EXPECT CEXP-COLUMN TO BE 1
+           MOVE "1 + )" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "10"
+           EXPECT CEXP-COLUMN TO BE 5
+           MOVE "1 (2)" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "10"
+           EXPECT CEXP-COLUMN TO BE 3
+           MOVE "N N" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "10"
+           EXPECT CEXP-COLUMN TO BE 3
+           MOVE "1 <> 2" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "B"
+           EXPECT CEXP-NUM TO BE 1
+           MOVE "1 < = 2" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "10"
+           EXPECT CEXP-COLUMN TO BE 5
+
+       TESTCASE "TC-EXPR-015 number functions"
+           MOVE "ABS(-5)" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "I"
+           EXPECT CEXP-NUM TO BE 5
+           MOVE "ABS(5)" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "I"
+           EXPECT CEXP-NUM TO BE 5
+           MOVE "ABS(0)" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "I"
+           EXPECT CEXP-NUM TO BE 0
+           MOVE "ODD(3)" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "B"
+           EXPECT CEXP-NUM TO BE 1
+           MOVE "ODD(4)" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "B"
+           EXPECT CEXP-NUM TO BE 0
+           MOVE "ODD(-3)" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "B"
+           EXPECT CEXP-NUM TO BE 1
+           MOVE "ODD(0)" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "B"
+           EXPECT CEXP-NUM TO BE 0
+           MOVE "MAX(1,9,3)" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "I"
+           EXPECT CEXP-NUM TO BE 9
+           MOVE "MIN(4,2,8)" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "I"
+           EXPECT CEXP-NUM TO BE 2
+           MOVE "MAX(3)" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "I"
+           EXPECT CEXP-NUM TO BE 3
+           MOVE "MIN(3,3)" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "I"
+           EXPECT CEXP-NUM TO BE 3
+           MOVE "MAX(1,2,3,4)" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "I"
+           EXPECT CEXP-NUM TO BE 4
+           MOVE "MIN(4,3,2,1)" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "I"
+           EXPECT CEXP-NUM TO BE 1
+           MOVE "MAX(4,3,2,1)" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "I"
+           EXPECT CEXP-NUM TO BE 4
+           MOVE "MIN(1,2,3,4)" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "I"
+           EXPECT CEXP-NUM TO BE 1
+           MOVE "DECIMAL(42)" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "S"
+           EXPECT CEXP-LEN TO BE 2
+           EXPECT CEXP-STR TO BE "42"
+           MOVE 'DECIMAL(-7)+"!"' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "S"
+           EXPECT CEXP-LEN TO BE 3
+           EXPECT CEXP-STR TO BE "-7!"
+           MOVE "DECIMAL(2147483647)" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "S"
+           EXPECT CEXP-LEN TO BE 10
+           EXPECT CEXP-STR TO BE "2147483647"
+           MOVE "DECIMAL(0)" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "S"
+           EXPECT CEXP-LEN TO BE 1
+           EXPECT CEXP-STR TO BE "0"
+           MOVE "MOD(-7,3)" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "I"
+           EXPECT CEXP-NUM TO BE 2
+           MOVE SPACES TO CEXP-TEXT
+           MOVE "MAX(1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18"
+               TO CEXP-TEXT(1:48)
+           MOVE ",19,20)"
+               TO CEXP-TEXT(49:7)
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "I"
+           EXPECT CEXP-NUM TO BE 20
+           MOVE "MAX(1,2,3,CO)" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "12"
+           EXPECT CEXP-COLUMN TO BE 1
+
+       TESTCASE "TC-EXPR-016 text functions"
+           MOVE "LEN(CO)" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "I"
+           EXPECT CEXP-NUM TO BE 4
+           MOVE 'LEN("")' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "I"
+           EXPECT CEXP-NUM TO BE 0
+           MOVE 'LEN("a ")' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "I"
+           EXPECT CEXP-NUM TO BE 2
+           MOVE "UPS(CO)" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "S"
+           EXPECT CEXP-LEN TO BE 4
+           EXPECT CEXP-STR TO BE "ACME"
+           MOVE "DWNS(CO)" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "S"
+           EXPECT CEXP-LEN TO BE 4
+           EXPECT CEXP-STR TO BE "acme"
+           MOVE 'LTRIM("  a ")' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "S"
+           EXPECT CEXP-LEN TO BE 2
+           EXPECT CEXP-STR TO BE "a "
+           MOVE 'RTRIM("  a ")' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "S"
+           EXPECT CEXP-LEN TO BE 3
+           EXPECT CEXP-STR TO BE "  a"
+           MOVE 'LTRIM("")' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "S"
+           EXPECT CEXP-LEN TO BE 0
+           EXPECT CEXP-STR TO BE SPACES
+           MOVE 'RTRIM("  ")' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "S"
+           EXPECT CEXP-LEN TO BE 0
+           EXPECT CEXP-STR TO BE SPACES
+           MOVE 'LTRIM("  ")' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "S"
+           EXPECT CEXP-LEN TO BE 0
+           EXPECT CEXP-STR TO BE SPACES
+           MOVE 'RTRIM("")' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "S"
+           EXPECT CEXP-LEN TO BE 0
+           EXPECT CEXP-STR TO BE SPACES
+           MOVE 'RTRIM("a")' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "S"
+           EXPECT CEXP-LEN TO BE 1
+           EXPECT CEXP-STR TO BE "a"
+           MOVE '"x"+RTRIM("   ")+"y"' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "S"
+           EXPECT CEXP-LEN TO BE 2
+           EXPECT CEXP-STR TO BE "xy"
+           MOVE 'LEN("ab")+1' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "I"
+           EXPECT CEXP-NUM TO BE 3
+
+       TESTCASE "TC-EXPR-017 LFT, RHT, STR and RPT"
+           MOVE 'LFT("abcde",2)' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "S"
+           EXPECT CEXP-LEN TO BE 2
+           EXPECT CEXP-STR TO BE "ab"
+           MOVE 'LFT("abc",9)' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "S"
+           EXPECT CEXP-LEN TO BE 3
+           EXPECT CEXP-STR TO BE "abc"
+           MOVE 'LFT("abc",0)' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "S"
+           EXPECT CEXP-LEN TO BE 0
+           EXPECT CEXP-STR TO BE SPACES
+           MOVE 'LFT("abc",-1)' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "18"
+           EXPECT CEXP-COLUMN TO BE 1
+           MOVE 'RHT("abcde",2)' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "S"
+           EXPECT CEXP-LEN TO BE 2
+           EXPECT CEXP-STR TO BE "de"
+           MOVE 'RHT("abc",9)' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "S"
+           EXPECT CEXP-LEN TO BE 3
+           EXPECT CEXP-STR TO BE "abc"
+           MOVE 'RHT("abc",3)' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "S"
+           EXPECT CEXP-LEN TO BE 3
+           EXPECT CEXP-STR TO BE "abc"
+           MOVE 'RHT("abc",0)' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "S"
+           EXPECT CEXP-LEN TO BE 0
+           EXPECT CEXP-STR TO BE SPACES
+           MOVE 'RHT("abc",-1)' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "18"
+           EXPECT CEXP-COLUMN TO BE 1
+           MOVE 'STR("abcde",2,3)' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "S"
+           EXPECT CEXP-LEN TO BE 3
+           EXPECT CEXP-STR TO BE "bcd"
+           MOVE 'STR("abc",2,9)' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "S"
+           EXPECT CEXP-LEN TO BE 2
+           EXPECT CEXP-STR TO BE "bc"
+           MOVE 'STR("abc",4,1)' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "S"
+           EXPECT CEXP-LEN TO BE 0
+           EXPECT CEXP-STR TO BE SPACES
+           MOVE 'STR("abc",0,1)' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "18"
+           EXPECT CEXP-COLUMN TO BE 1
+           MOVE 'STR("abc",1,2)' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "S"
+           EXPECT CEXP-LEN TO BE 2
+           EXPECT CEXP-STR TO BE "ab"
+           MOVE 'STR("abc",300,1)' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "S"
+           EXPECT CEXP-LEN TO BE 0
+           EXPECT CEXP-STR TO BE SPACES
+           MOVE 'STR("abc",3,1)' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "S"
+           EXPECT CEXP-LEN TO BE 1
+           EXPECT CEXP-STR TO BE "c"
+           MOVE 'STR("abc",2,-1)' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "18"
+           EXPECT CEXP-COLUMN TO BE 1
+           MOVE 'STR("abc",2,0)' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "S"
+           EXPECT CEXP-LEN TO BE 0
+           EXPECT CEXP-STR TO BE SPACES
+           MOVE 'RPT("ab",3)' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "S"
+           EXPECT CEXP-LEN TO BE 6
+           EXPECT CEXP-STR TO BE "ababab"
+           MOVE 'RPT("ab",0)' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "S"
+           EXPECT CEXP-LEN TO BE 0
+           EXPECT CEXP-STR TO BE SPACES
+           MOVE 'RPT("ab",1)' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "S"
+           EXPECT CEXP-LEN TO BE 2
+           EXPECT CEXP-STR TO BE "ab"
+           MOVE 'RPT("ab",-1)' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "18"
+           EXPECT CEXP-COLUMN TO BE 1
+           MOVE 'RPT("",99999)' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "S"
+           EXPECT CEXP-LEN TO BE 0
+           EXPECT CEXP-STR TO BE SPACES
+           MOVE 'LEN(RPT("a",256))' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "I"
+           EXPECT CEXP-NUM TO BE 256
+           MOVE 'RPT("a",257)' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "14"
+           EXPECT CEXP-COLUMN TO BE 1
+           MOVE 'LEN(RPT("ab",128)+"c")' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "14"
+           EXPECT CEXP-COLUMN TO BE 18
+           MOVE 'STR(RPT("a",255)+"b",256,1)' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "S"
+           EXPECT CEXP-LEN TO BE 1
+           EXPECT CEXP-STR TO BE "b"
+           MOVE 'STR(RPT("a",256),257,1)' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "S"
+           EXPECT CEXP-LEN TO BE 0
+           EXPECT CEXP-STR TO BE SPACES
+
+       TESTCASE "TC-EXPR-018 POS, ALPHA, NUMERIC and ALPHANUM"
+           MOVE 'POS("c","abcabc")' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "I"
+           EXPECT CEXP-NUM TO BE 3
+           MOVE 'POS("c","abcabc",4)' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "I"
+           EXPECT CEXP-NUM TO BE 6
+           MOVE 'POS("c","abcabc",3)' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "I"
+           EXPECT CEXP-NUM TO BE 3
+           MOVE 'POS("z","abc")' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "I"
+           EXPECT CEXP-NUM TO BE 0
+           MOVE 'POS("","abc")' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "I"
+           EXPECT CEXP-NUM TO BE 0
+           MOVE 'POS("a","abc",0)' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "18"
+           EXPECT CEXP-COLUMN TO BE 1
+           MOVE 'POS("a","abc",1)' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "I"
+           EXPECT CEXP-NUM TO BE 1
+           MOVE 'POS("a","abc",400)' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "I"
+           EXPECT CEXP-NUM TO BE 0
+           MOVE 'POS("bc","abc")' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "I"
+           EXPECT CEXP-NUM TO BE 2
+           MOVE 'POS("abcd","abc")' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "I"
+           EXPECT CEXP-NUM TO BE 0
+           MOVE '1+POS("b","ab")' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "I"
+           EXPECT CEXP-NUM TO BE 3
+           MOVE 'ALPHA("abz")' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "B"
+           EXPECT CEXP-NUM TO BE 1
+           MOVE 'ALPHA("AZ")' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "B"
+           EXPECT CEXP-NUM TO BE 1
+           MOVE 'ALPHA("ab1")' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "B"
+           EXPECT CEXP-NUM TO BE 0
+           MOVE 'ALPHA("a b")' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "B"
+           EXPECT CEXP-NUM TO BE 0
+           MOVE 'ALPHA("")' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "B"
+           EXPECT CEXP-NUM TO BE 0
+           MOVE 'NUMERIC("0129")' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "B"
+           EXPECT CEXP-NUM TO BE 1
+           MOVE 'NUMERIC("12a")' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "B"
+           EXPECT CEXP-NUM TO BE 0
+           MOVE 'NUMERIC("")' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "B"
+           EXPECT CEXP-NUM TO BE 0
+           MOVE 'NUMERIC("1.5")' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "B"
+           EXPECT CEXP-NUM TO BE 0
+           MOVE 'ALPHANUM("a9Z0")' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "B"
+           EXPECT CEXP-NUM TO BE 1
+           MOVE 'ALPHANUM("a-9")' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "B"
+           EXPECT CEXP-NUM TO BE 0
+           MOVE 'ALPHANUM("")' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "B"
+           EXPECT CEXP-NUM TO BE 0
+           MOVE 'NUMERIC("a1")' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "B"
+           EXPECT CEXP-NUM TO BE 0
+           MOVE 'ALPHA("1a")' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "B"
+           EXPECT CEXP-NUM TO BE 0
+           MOVE 'POS("b",RPT("a",255)+"b",256)' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "I"
+           EXPECT CEXP-NUM TO BE 256
+           MOVE '"["+"" +"]"' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "S"
+           EXPECT CEXP-LEN TO BE 2
+           EXPECT CEXP-STR TO BE "[]"
+
+       TESTCASE "TC-EXPR-019 functions used wrongly"
+           MOVE "NOSUCH(1)" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "17"
+           EXPECT CEXP-COLUMN TO BE 1
+           MOVE "LEN()" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "10"
+           EXPECT CEXP-COLUMN TO BE 5
+           MOVE "LEN(1)" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "12"
+           EXPECT CEXP-COLUMN TO BE 1
+           MOVE "LEN(CO,CO)" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "18"
+           EXPECT CEXP-COLUMN TO BE 1
+           MOVE "MOD(1)" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "18"
+           EXPECT CEXP-COLUMN TO BE 1
+           MOVE "MOD(1,2,3)" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "18"
+           EXPECT CEXP-COLUMN TO BE 1
+           MOVE 'POS("a")' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "18"
+           EXPECT CEXP-COLUMN TO BE 1
+           MOVE 'POS("a","b",1,1)' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "18"
+           EXPECT CEXP-COLUMN TO BE 1
+           MOVE 'STR("a",1)' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "18"
+           EXPECT CEXP-COLUMN TO BE 1
+           MOVE 'STR("a",1,1,1)' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "18"
+           EXPECT CEXP-COLUMN TO BE 1
+           MOVE 'LFT("a")' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "18"
+           EXPECT CEXP-COLUMN TO BE 1
+           MOVE 'RHT("a")' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "18"
+           EXPECT CEXP-COLUMN TO BE 1
+           MOVE 'RPT("a")' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "18"
+           EXPECT CEXP-COLUMN TO BE 1
+           MOVE "ABS(CO)" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "12"
+           EXPECT CEXP-COLUMN TO BE 1
+           MOVE "LEN(X)" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "11"
+           EXPECT CEXP-COLUMN TO BE 5
+           MOVE "MAX(1,X)" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "11"
+           EXPECT CEXP-COLUMN TO BE 7
+           MOVE "MOD(X,CO)" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "11"
+           EXPECT CEXP-COLUMN TO BE 5
+           MOVE "ALPHANUMX(CO)" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "17"
+           EXPECT CEXP-COLUMN TO BE 1
+           MOVE "LEN(CO" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "15"
+           EXPECT CEXP-COLUMN TO BE 1
+           MOVE 'LFT(1,"a")' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "12"
+           EXPECT CEXP-COLUMN TO BE 1
+           MOVE 'LFT("a","b")' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "12"
+           EXPECT CEXP-COLUMN TO BE 1
+           MOVE 'POS("a","b","c")' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "12"
+           EXPECT CEXP-COLUMN TO BE 1
+           MOVE "ODD(CO)" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "12"
+           EXPECT CEXP-COLUMN TO BE 1
+           MOVE "DECIMAL(CO)" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "12"
+           EXPECT CEXP-COLUMN TO BE 1
+           MOVE 'MOD(1,"a")' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "12"
+           EXPECT CEXP-COLUMN TO BE 1
+           MOVE 'MAX(1,"a")' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "12"
+           EXPECT CEXP-COLUMN TO BE 1
+           MOVE 'MIN(1,2,"a")' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "12"
+           EXPECT CEXP-COLUMN TO BE 1
+           MOVE 'STR("a","b",1)' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "12"
+           EXPECT CEXP-COLUMN TO BE 1
+           MOVE 'STR("a",1,"b")' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "12"
+           EXPECT CEXP-COLUMN TO BE 1
+           MOVE "UPS(1)" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "12"
+           EXPECT CEXP-COLUMN TO BE 1
+           MOVE "DWNS(1)" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "12"
+           EXPECT CEXP-COLUMN TO BE 1
+           MOVE "LTRIM(1)" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "12"
+           EXPECT CEXP-COLUMN TO BE 1
+           MOVE "RTRIM(1)" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "12"
+           EXPECT CEXP-COLUMN TO BE 1
+           MOVE "ALPHA(1)" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "12"
+           EXPECT CEXP-COLUMN TO BE 1
+           MOVE "ALPHANUM(1)" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "12"
+           EXPECT CEXP-COLUMN TO BE 1
+           MOVE "NUMERIC(1)" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "12"
+           EXPECT CEXP-COLUMN TO BE 1
+           MOVE 'RHT("a","b")' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "12"
+           EXPECT CEXP-COLUMN TO BE 1
+           MOVE 'RPT("a","b")' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "12"
+           EXPECT CEXP-COLUMN TO BE 1
+           MOVE 'LFT("a",1,1)' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "18"
+           EXPECT CEXP-COLUMN TO BE 1
+           MOVE 'RHT("a",1,1)' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "18"
+           EXPECT CEXP-COLUMN TO BE 1
+           MOVE 'RPT("a",1,1)' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "18"
+           EXPECT CEXP-COLUMN TO BE 1
+           MOVE 'MAX("a")' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "12"
+           EXPECT CEXP-COLUMN TO BE 1
+           MOVE 'MIN("a")' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "12"
+           EXPECT CEXP-COLUMN TO BE 1
+           MOVE 'MAX(1,2,"a")' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "12"
+           EXPECT CEXP-COLUMN TO BE 1
+           MOVE 'MIN(1,"a")' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "12"
+           EXPECT CEXP-COLUMN TO BE 1
+           MOVE 'MOD("a",1)' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "12"
+           EXPECT CEXP-COLUMN TO BE 1
+           MOVE 'POS(1,"a")' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "12"
+           EXPECT CEXP-COLUMN TO BE 1
+           MOVE 'POS("a",1)' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "12"
+           EXPECT CEXP-COLUMN TO BE 1
+           MOVE "STR(1,1,1)" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "12"
+           EXPECT CEXP-COLUMN TO BE 1
+           MOVE "RHT(1,1)" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "12"
+           EXPECT CEXP-COLUMN TO BE 1
+           MOVE "RPT(1,1)" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "12"
+           EXPECT CEXP-COLUMN TO BE 1
+           MOVE "BOUND(N,N)" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "18"
+           EXPECT CEXP-COLUMN TO BE 1
+           MOVE "MAX(0,1,2,3,4,5,6,7,8,9,1,2,3,4,5,6,7,8,9,1,2)"
+               TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "19"
+           EXPECT CEXP-COLUMN TO BE 45
+           MOVE "LEN(1,2)" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "18"
+           EXPECT CEXP-COLUMN TO BE 1
+
+       TESTCASE "TC-EXPR-020 how much can wait"
+           MOVE SPACES TO CEXP-TEXT
+           MOVE "1+(1+(1+(1+(1+(1+(1+(1+(1+(1+(1+(1+(1+(1+(1+(1+("
+               TO CEXP-TEXT(1:48)
+           MOVE "1+(1+(1+(1)))))))))))))))))))"
+               TO CEXP-TEXT(49:29)
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "I"
+           EXPECT CEXP-NUM TO BE 20
+           MOVE SPACES TO CEXP-TEXT
+           MOVE "1+(1+(1+(1+(1+(1+(1+(1+(1+(1+(1+(1+(1+(1+(1+(1+("
+               TO CEXP-TEXT(1:48)
+           MOVE "1+(1+(1+(1+(1))))))))))))))))))))"
+               TO CEXP-TEXT(49:33)
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "19"
+           EXPECT CEXP-COLUMN TO BE 61
+           MOVE SPACES TO CEXP-TEXT
+           MOVE "((((((((((((((((((((((((((((((((((((((((1)))))))"
+               TO CEXP-TEXT(1:48)
+           MOVE ")))))))))))))))))))))))))))))))))"
+               TO CEXP-TEXT(49:33)
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "I"
+           EXPECT CEXP-NUM TO BE 1
+           MOVE SPACES TO CEXP-TEXT
+           MOVE "(((((((((((((((((((((((((((((((((((((((((1))))))"
+               TO CEXP-TEXT(1:48)
+           MOVE ")))))))))))))))))))))))))))))))))))"
+               TO CEXP-TEXT(49:35)
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "19"
+           EXPECT CEXP-COLUMN TO BE 41
+           MOVE "----------------------------------------1" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "I"
+           EXPECT CEXP-NUM TO BE 1
+           MOVE "-----------------------------------------1"
+               TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "19"
+           EXPECT CEXP-COLUMN TO BE 41
+
+       TESTCASE "TC-EXPR-021 the longest texts and expressions"
+           MOVE SPACES TO CEXP-TEXT
+           MOVE "+7" TO CEXP-TEXT(279:2)
+           MOVE "1" TO CEXP-TEXT(1:1)
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-NUM TO BE 8
+           MOVE SPACES TO CEXP-TEXT
+           MOVE "1" TO CEXP-TEXT(1:1)
+           MOVE "<" TO CEXP-TEXT(280:1)
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "10"
+           EXPECT CEXP-COLUMN TO BE 281
+           MOVE SPACES TO CEXP-TEXT
+           MOVE "N" TO CEXP-TEXT(280:1)
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-NUM TO BE 5
+           MOVE SPACES TO CEXP-TEXT
+           MOVE QUOTE TO CEXP-TEXT(23:1) CEXP-TEXT(280:1)
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-LEN TO BE 256
+           MOVE SPACES TO CEXP-TEXT
+           MOVE QUOTE TO CEXP-TEXT(22:1) CEXP-TEXT(280:1)
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "14"
+
+       TESTCASE "TC-EXPR-022 nothing is left over from the call before"
+           MOVE "CO" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "S"
+           EXPECT CEXP-LEN TO BE 4
+           EXPECT CEXP-STR TO BE "Acme"
+           MOVE "1/0" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "13"
+           EXPECT CEXP-COLUMN TO BE 2
+           EXPECT CEXP-STR TO BE SPACES
+           EXPECT CEXP-LEN TO BE 0
+           EXPECT CEXP-NUM TO BE 0
+           MOVE "6*7" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "I"
+           EXPECT CEXP-NUM TO BE 42
+           EXPECT CEXP-COLUMN TO BE 0
+           EXPECT CEXP-STR TO BE SPACES
+           EXPECT CEXP-LEN TO BE 0
+           MOVE '"abc"="abc"' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "B"
+           EXPECT CEXP-NUM TO BE 1
+           EXPECT CEXP-STR TO BE SPACES
+           EXPECT CEXP-LEN TO BE 0
+           MOVE 'ALPHA("abc")' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "B"
+           EXPECT CEXP-NUM TO BE 1
+           EXPECT CEXP-STR TO BE SPACES
+           EXPECT CEXP-LEN TO BE 0
+           MOVE 'POS("b","abc")' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "I"
+           EXPECT CEXP-NUM TO BE 2
+           EXPECT CEXP-STR TO BE SPACES
+           EXPECT CEXP-LEN TO BE 0
+           MOVE "ODD(1)" TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-TYPE TO BE "B"
+           EXPECT CEXP-NUM TO BE 1
+           EXPECT CEXP-STR TO BE SPACES
+

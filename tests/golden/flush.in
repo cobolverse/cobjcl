@@ -1,0 +1,7 @@
+!JOB BAD,MGR/SECRET.ACME/HIDDEN,PUB
+!COMMENT TC-JOB-014 an error ends the job; passwords aren't listed; the result file
+!SETVAR SAID 'a "quote" \ and'
+!SETVAR N 5
+!NOSUCHCOMMAND
+!ECHO not reached
+!EOJ

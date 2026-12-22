@@ -1,0 +1,32 @@
+:JOB PARENT,MGR.ACME
+JOB NUMBER = #J1
+TUE, DEC 22, 2026,  9:00 AM
+cobjcl 0.1.0: MPE/iX job streams, run by COBOL
+:COMMENT TC-JOB-013 STREAM: from a file, from the job, another character
+:STREAM LATER.JOB
+:STREAM ,#
+:CONTINUE
+:STREAM NOSUCH
+FILE NOSUCH NOT FOUND (CIERR 20033)
+:STREAM NOJOB.JOB
+:STREAM LONG.JOB
+:ECHO parent ends first
+parent ends first
+:EOJ
+END OF JOB #J1.  ELAPSED SEC. = 0.  TUE, DEC 22, 2026,  9:00 AM
+:JOB LATER,CLERK.ACME,WORK
+JOB NUMBER = #J2
+TUE, DEC 22, 2026,  9:00 AM
+cobjcl 0.1.0: MPE/iX job streams, run by COBOL
+:ECHO later
+later
+:EOJ
+END OF JOB #J2.  ELAPSED SEC. = 0.  TUE, DEC 22, 2026,  9:00 AM
+:JOB INNER,MGR.ACME
+JOB NUMBER = #J3
+TUE, DEC 22, 2026,  9:00 AM
+cobjcl 0.1.0: MPE/iX job streams, run by COBOL
+:ECHO inner
+inner
+:EOJ
+END OF JOB #J3.  ELAPSED SEC. = 0.  TUE, DEC 22, 2026,  9:00 AM

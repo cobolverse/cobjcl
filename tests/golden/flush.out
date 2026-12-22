@@ -1,0 +1,12 @@
+:JOB BAD,MGR.ACME,PUB
+JOB NUMBER = #J1
+TUE, DEC 22, 2026,  9:00 AM
+cobjcl 0.1.0: MPE/iX job streams, run by COBOL
+:COMMENT TC-JOB-014 an error ends the job; passwords aren't listed; the result file
+:SETVAR SAID 'a "quote" \ and'
+:SETVAR N 5
+:NOSUCHCOMMAND
+UNKNOWN COMMAND NAME. (CIERR 975)
+::error file=jobs/bad.job,line=5::UNKNOWN COMMAND NAME. (CIERR 975)
+REMAINDER OF JOB FLUSHED.
+END OF JOB #J1.  ELAPSED SEC. = 0.  TUE, DEC 22, 2026,  9:00 AM

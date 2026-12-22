@@ -1,0 +1,97 @@
+      *================================================================*
+      * SPDX-License-Identifier: MIT                                   *
+      * PAYCOMP -- the weekly payroll of the ACME account.             *
+      * Reads EMPIN (name, hours, hourly rate), writes PAYRPT, adds up *
+      * the total. INFO= is the title; hours over 40 pay time and a    *
+      * half. Exit 0; 1 if a line is bad; 4 if there is nobody to pay. *
+      * On the HP 3000 this would be SELECT ... ASSIGN "EMPIN" too:    *
+      * the job's file equations say where the files are.              *
+      *================================================================*
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PAYCOMP.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT EMP-FILE ASSIGN TO "EMPIN"
+               ORGANIZATION LINE SEQUENTIAL.
+           SELECT RPT-FILE ASSIGN TO "PAYRPT"
+               ORGANIZATION LINE SEQUENTIAL.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  EMP-FILE.
+       01  EMP-LINE.
+           05  EMP-NAME                PIC X(14).
+           05  EMP-HOURS               PIC 9(2).
+           05  FILLER                  PIC X.
+           05  EMP-RATE                PIC 9(3)V99.
+       FD  RPT-FILE.
+       01  RPT-LINE                    PIC X(60).
+       WORKING-STORAGE SECTION.
+       01  WS-TITLE                    PIC X(30).
+       01  WS-END                      PIC X VALUE "N".
+           88  NO-MORE                     VALUE "Y".
+       01  WS-PEOPLE                   PIC 9(4) VALUE 0.
+       01  WS-BAD                      PIC 9(4) VALUE 0.
+       01  WS-PAY                      PIC 9(6)V99.
+       01  WS-TOTAL                    PIC 9(8)V99 VALUE 0.
+       01  WS-EXTRA                    PIC 9(2).
+       01  DTL-LINE.
+           05  DTL-NAME                PIC X(16).
+           05  DTL-HOURS               PIC Z9.
+           05  FILLER                  PIC X(3) VALUE SPACES.
+           05  DTL-RATE                PIC ZZ9.99.
+           05  FILLER                  PIC X(3) VALUE SPACES.
+           05  DTL-PAY                 PIC ZZZ,ZZ9.99.
+       01  WS-SHOWN                    PIC ZZZ,ZZ9.99.
+       PROCEDURE DIVISION.
+       MAIN-LOGIC.
+           ACCEPT WS-TITLE FROM COMMAND-LINE
+           OPEN INPUT EMP-FILE OUTPUT RPT-FILE
+           MOVE WS-TITLE TO RPT-LINE
+           WRITE RPT-LINE
+           MOVE "NAME            HRS    RATE          PAY" TO RPT-LINE
+           WRITE RPT-LINE
+           PERFORM READ-EMPLOYEE
+           PERFORM PAY-EMPLOYEE UNTIL NO-MORE
+           MOVE SPACES TO DTL-LINE
+           MOVE "TOTAL" TO DTL-NAME
+           MOVE WS-TOTAL TO DTL-PAY
+           WRITE RPT-LINE FROM DTL-LINE
+           CLOSE EMP-FILE RPT-FILE
+           MOVE WS-TOTAL TO WS-SHOWN
+           DISPLAY "PAYCOMP: " WS-PEOPLE " PAID, TOTAL "
+               FUNCTION TRIM(WS-SHOWN)
+           EVALUATE TRUE
+               WHEN WS-BAD > 0      MOVE 1 TO RETURN-CODE
+               WHEN WS-PEOPLE = 0   MOVE 4 TO RETURN-CODE
+           END-EVALUATE
+           STOP RUN.
+
+       READ-EMPLOYEE.
+           READ EMP-FILE
+               AT END SET NO-MORE TO TRUE
+           END-READ.
+
+       PAY-EMPLOYEE.
+           IF EMP-HOURS NUMERIC AND EMP-RATE NUMERIC
+               PERFORM COMPUTE-PAY
+           ELSE
+               ADD 1 TO WS-BAD
+               DISPLAY "PAYCOMP: BAD LINE FOR " EMP-NAME
+           END-IF
+           PERFORM READ-EMPLOYEE.
+
+       COMPUTE-PAY.
+           MOVE 0 TO WS-EXTRA
+           IF EMP-HOURS > 40
+               COMPUTE WS-EXTRA = EMP-HOURS - 40
+           END-IF
+           COMPUTE WS-PAY ROUNDED =
+               EMP-RATE * (EMP-HOURS + WS-EXTRA / 2)
+           ADD WS-PAY TO WS-TOTAL
+           ADD 1 TO WS-PEOPLE
+           MOVE EMP-NAME TO DTL-NAME
+           MOVE EMP-HOURS TO DTL-HOURS
+           MOVE EMP-RATE TO DTL-RATE
+           MOVE WS-PAY TO DTL-PAY
+           WRITE RPT-LINE FROM DTL-LINE.
