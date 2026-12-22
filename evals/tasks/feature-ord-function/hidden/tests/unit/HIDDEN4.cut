@@ -1,0 +1,45 @@
+      *> Unit tests for ORD in src/lib/CIEXPR.cbl (cutlass suite).
+       TESTSUITE "CIEXPR: the ORD function (hidden)"
+       PROGRAM "../../src/lib/CIEXPR.cbl"
+
+       BEFORE-EACH
+           MOVE SPACES TO CVAR-TABLE CEXP-REC
+           MOVE 1 TO CVAR-COUNT
+           MOVE "ORD" TO CVAR-NAME(1)
+           MOVE "I" TO CVAR-TYPE(1)
+           MOVE 7 TO CVAR-NUM(1)
+           MOVE 0 TO CVAR-LEN(1)
+
+       TESTCASE "TC-ORD-001 the first character of a text"
+           MOVE 'ORD("Zebra")' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-NUM TO BE 90
+           MOVE 'ORD("~")-ORD(" ")' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-NUM TO BE 94
+           MOVE 'MAX(ORD("0"),1)' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-NUM TO BE 48
+
+       TESTCASE "TC-ORD-002 arguments that are refused"
+           MOVE '1+ORD("")' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "18"
+           EXPECT CEXP-COLUMN TO BE 3
+           MOVE 'ORD(5)' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "12"
+           EXPECT CEXP-COLUMN TO BE 1
+           MOVE 'ORD("a","b")' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "18"
+           EXPECT CEXP-COLUMN TO BE 1
+
+       TESTCASE "TC-ORD-003 a variable named ORD"
+           MOVE 'ORD + ORD("A")' TO CEXP-TEXT
+           PERFORM EVALUATE-TEXT
+           EXPECT CEXP-STATUS TO BE "00"
+           EXPECT CEXP-NUM TO BE 72

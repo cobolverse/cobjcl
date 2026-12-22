@@ -1,0 +1,368 @@
+      *> Unit tests for src/lib/CISUBST.cbl (cutlass suite).
+      *> Cases: specs/implemented/substitution/TEST-CASES.md.
+      *> The variables: MONTH = "12", N = -5, YES = TRUE, NO = FALSE,
+      *> EMPTY = "", _BIG9 = 2147483647 Z0 = "zed" and
+      *> LOW = -2147483648.
+       TESTSUITE "CISUBST: values into a command"
+       PROGRAM "../../src/lib/CISUBST.cbl"
+
+       WORKING-STORAGE
+       01  T-N                         PIC 9(3).
+
+       BEFORE-EACH
+           MOVE SPACES TO CVAR-TABLE CSUB-REC
+           MOVE 8 TO CVAR-COUNT
+           MOVE "MONTH" TO CVAR-NAME(1)
+           MOVE "S" TO CVAR-TYPE(1)
+           MOVE 0 TO CVAR-NUM(1)
+           MOVE 2 TO CVAR-LEN(1)
+           MOVE "12" TO CVAR-STR(1)
+           MOVE "N" TO CVAR-NAME(2)
+           MOVE "I" TO CVAR-TYPE(2)
+           MOVE -5 TO CVAR-NUM(2)
+           MOVE 0 TO CVAR-LEN(2)
+           MOVE "YES" TO CVAR-NAME(3)
+           MOVE "B" TO CVAR-TYPE(3)
+           MOVE 1 TO CVAR-NUM(3)
+           MOVE 0 TO CVAR-LEN(3)
+           MOVE "NO" TO CVAR-NAME(4)
+           MOVE "B" TO CVAR-TYPE(4)
+           MOVE 0 TO CVAR-NUM(4)
+           MOVE 0 TO CVAR-LEN(4)
+           MOVE "EMPTY" TO CVAR-NAME(5)
+           MOVE "S" TO CVAR-TYPE(5)
+           MOVE 0 TO CVAR-NUM(5)
+           MOVE 0 TO CVAR-LEN(5)
+           MOVE "_BIG9" TO CVAR-NAME(6)
+           MOVE "I" TO CVAR-TYPE(6)
+           MOVE 2147483647 TO CVAR-NUM(6)
+           MOVE 0 TO CVAR-LEN(6)
+           MOVE "Z0" TO CVAR-NAME(7)
+           MOVE "S" TO CVAR-TYPE(7)
+           MOVE 0 TO CVAR-NUM(7)
+           MOVE 3 TO CVAR-LEN(7)
+           MOVE "zed" TO CVAR-STR(7)
+           MOVE "LOW" TO CVAR-NAME(8)
+           MOVE "I" TO CVAR-TYPE(8)
+           MOVE -2147483648 TO CVAR-NUM(8)
+           MOVE 0 TO CVAR-LEN(8)
+
+       TESTCASE "TC-SUB-001 a command without ! stays as it is"
+           MOVE "PURGE REPORT" TO CSUB-IN
+           SET CSUB-START TO TRUE
+           PERFORM SUBSTITUTE-VALUES
+           EXPECT CSUB-STATUS TO BE "00"
+           EXPECT CSUB-OUT TO BE "PURGE REPORT"
+           EXPECT CSUB-OUT-LEN TO BE 12
+           MOVE SPACES TO CSUB-IN
+           SET CSUB-START TO TRUE
+           PERFORM SUBSTITUTE-VALUES
+           EXPECT CSUB-STATUS TO BE "00"
+           EXPECT CSUB-OUT TO BE SPACES
+           EXPECT CSUB-OUT-LEN TO BE 0
+           MOVE "  ECHO  a" TO CSUB-IN
+           SET CSUB-START TO TRUE
+           PERFORM SUBSTITUTE-VALUES
+           EXPECT CSUB-STATUS TO BE "00"
+           EXPECT CSUB-OUT TO BE "  ECHO  a"
+           EXPECT CSUB-OUT-LEN TO BE 9
+
+       TESTCASE "TC-SUB-002 !NAME: text, numbers, TRUE and FALSE"
+           MOVE "P R!month" TO CSUB-IN
+           SET CSUB-START TO TRUE
+           PERFORM SUBSTITUTE-VALUES
+           EXPECT CSUB-STATUS TO BE "00"
+           EXPECT CSUB-OUT TO BE "P R12"
+           EXPECT CSUB-OUT-LEN TO BE 5
+           MOVE "!N,!YES,!NO" TO CSUB-IN
+           SET CSUB-START TO TRUE
+           PERFORM SUBSTITUTE-VALUES
+           EXPECT CSUB-STATUS TO BE "00"
+           EXPECT CSUB-OUT TO BE "-5,TRUE,FALSE"
+           EXPECT CSUB-OUT-LEN TO BE 13
+           MOVE "!_BIG9." TO CSUB-IN
+           SET CSUB-START TO TRUE
+           PERFORM SUBSTITUTE-VALUES
+           EXPECT CSUB-STATUS TO BE "00"
+           EXPECT CSUB-OUT TO BE "2147483647."
+           EXPECT CSUB-OUT-LEN TO BE 11
+           MOVE "!LOW" TO CSUB-IN
+           SET CSUB-START TO TRUE
+           PERFORM SUBSTITUTE-VALUES
+           EXPECT CSUB-STATUS TO BE "00"
+           EXPECT CSUB-OUT TO BE "-2147483648"
+           EXPECT CSUB-OUT-LEN TO BE 11
+           MOVE "!z0,!Z0" TO CSUB-IN
+           SET CSUB-START TO TRUE
+           PERFORM SUBSTITUTE-VALUES
+           EXPECT CSUB-STATUS TO BE "00"
+           EXPECT CSUB-OUT TO BE "zed,zed"
+           EXPECT CSUB-OUT-LEN TO BE 7
+           MOVE "!NO." TO CSUB-IN
+           SET CSUB-START TO TRUE
+           PERFORM SUBSTITUTE-VALUES
+           EXPECT CSUB-STATUS TO BE "00"
+           EXPECT CSUB-OUT TO BE "FALSE."
+           EXPECT CSUB-OUT-LEN TO BE 6
+           MOVE "[!EMPTY]" TO CSUB-IN
+           SET CSUB-START TO TRUE
+           PERFORM SUBSTITUTE-VALUES
+           EXPECT CSUB-STATUS TO BE "00"
+           EXPECT CSUB-OUT TO BE "[]"
+           EXPECT CSUB-OUT-LEN TO BE 2
+           MOVE "!MONTH!MONTH" TO CSUB-IN
+           SET CSUB-START TO TRUE
+           PERFORM SUBSTITUTE-VALUES
+           EXPECT CSUB-STATUS TO BE "00"
+           EXPECT CSUB-OUT TO BE "1212"
+           EXPECT CSUB-OUT-LEN TO BE 4
+           MOVE "!MONTH-1 !N" TO CSUB-IN
+           SET CSUB-START TO TRUE
+           PERFORM SUBSTITUTE-VALUES
+           EXPECT CSUB-STATUS TO BE "00"
+           EXPECT CSUB-OUT TO BE "12-1 -5"
+           EXPECT CSUB-OUT-LEN TO BE 7
+
+       TESTCASE "TC-SUB-003 !{NAME} where a letter follows"
+           MOVE "A!{MONTH}B" TO CSUB-IN
+           SET CSUB-START TO TRUE
+           PERFORM SUBSTITUTE-VALUES
+           EXPECT CSUB-STATUS TO BE "00"
+           EXPECT CSUB-OUT TO BE "A12B"
+           EXPECT CSUB-OUT-LEN TO BE 4
+           MOVE "!{n}" TO CSUB-IN
+           SET CSUB-START TO TRUE
+           PERFORM SUBSTITUTE-VALUES
+           EXPECT CSUB-STATUS TO BE "00"
+           EXPECT CSUB-OUT TO BE "-5"
+           EXPECT CSUB-OUT-LEN TO BE 2
+           MOVE "!{NOPE}" TO CSUB-IN
+           SET CSUB-START TO TRUE
+           PERFORM SUBSTITUTE-VALUES
+           EXPECT CSUB-STATUS TO BE "11"
+           EXPECT CSUB-EXPR TO BE "NOPE"
+           MOVE "!{}" TO CSUB-IN
+           SET CSUB-START TO TRUE
+           PERFORM SUBSTITUTE-VALUES
+           EXPECT CSUB-STATUS TO BE "11"
+
+       TESTCASE "TC-SUB-004 a name that is not a variable"
+           MOVE "ECHO !MONTHS" TO CSUB-IN
+           SET CSUB-START TO TRUE
+           PERFORM SUBSTITUTE-VALUES
+           EXPECT CSUB-STATUS TO BE "11"
+           EXPECT CSUB-EXPR TO BE "MONTHS"
+           MOVE "ECHO !x_1." TO CSUB-IN
+           SET CSUB-START TO TRUE
+           PERFORM SUBSTITUTE-VALUES
+           EXPECT CSUB-STATUS TO BE "11"
+           EXPECT CSUB-EXPR TO BE "x_1"
+
+       TESTCASE "TC-SUB-005 pairs of ! are one !"
+           MOVE "a!!b" TO CSUB-IN
+           SET CSUB-START TO TRUE
+           PERFORM SUBSTITUTE-VALUES
+           EXPECT CSUB-STATUS TO BE "00"
+           EXPECT CSUB-OUT TO BE "a!b"
+           EXPECT CSUB-OUT-LEN TO BE 3
+           MOVE "!!MONTH" TO CSUB-IN
+           SET CSUB-START TO TRUE
+           PERFORM SUBSTITUTE-VALUES
+           EXPECT CSUB-STATUS TO BE "00"
+           EXPECT CSUB-OUT TO BE "!MONTH"
+           EXPECT CSUB-OUT-LEN TO BE 6
+           MOVE "!!!MONTH" TO CSUB-IN
+           SET CSUB-START TO TRUE
+           PERFORM SUBSTITUTE-VALUES
+           EXPECT CSUB-STATUS TO BE "00"
+           EXPECT CSUB-OUT TO BE "!12"
+           EXPECT CSUB-OUT-LEN TO BE 3
+           MOVE "!!!!" TO CSUB-IN
+           SET CSUB-START TO TRUE
+           PERFORM SUBSTITUTE-VALUES
+           EXPECT CSUB-STATUS TO BE "00"
+           EXPECT CSUB-OUT TO BE "!!"
+           EXPECT CSUB-OUT-LEN TO BE 2
+           MOVE "!!!!!MONTH" TO CSUB-IN
+           SET CSUB-START TO TRUE
+           PERFORM SUBSTITUTE-VALUES
+           EXPECT CSUB-STATUS TO BE "00"
+           EXPECT CSUB-OUT TO BE "!!12"
+           EXPECT CSUB-OUT-LEN TO BE 4
+
+       TESTCASE "TC-SUB-006 a ! that refers to nothing stays"
+           MOVE "Hi! " TO CSUB-IN
+           SET CSUB-START TO TRUE
+           PERFORM SUBSTITUTE-VALUES
+           EXPECT CSUB-STATUS TO BE "00"
+           EXPECT CSUB-OUT TO BE "Hi!"
+           EXPECT CSUB-OUT-LEN TO BE 3
+           MOVE "!5" TO CSUB-IN
+           SET CSUB-START TO TRUE
+           PERFORM SUBSTITUTE-VALUES
+           EXPECT CSUB-STATUS TO BE "00"
+           EXPECT CSUB-OUT TO BE "!5"
+           EXPECT CSUB-OUT-LEN TO BE 2
+           MOVE "!0 !9" TO CSUB-IN
+           SET CSUB-START TO TRUE
+           PERFORM SUBSTITUTE-VALUES
+           EXPECT CSUB-STATUS TO BE "00"
+           EXPECT CSUB-OUT TO BE "!0 !9"
+           EXPECT CSUB-OUT-LEN TO BE 5
+           MOVE "a!-b" TO CSUB-IN
+           SET CSUB-START TO TRUE
+           PERFORM SUBSTITUTE-VALUES
+           EXPECT CSUB-STATUS TO BE "00"
+           EXPECT CSUB-OUT TO BE "a!-b"
+           EXPECT CSUB-OUT-LEN TO BE 4
+           MOVE "!@ !/ !: !` !~" TO CSUB-IN
+           SET CSUB-START TO TRUE
+           PERFORM SUBSTITUTE-VALUES
+           EXPECT CSUB-STATUS TO BE "00"
+           EXPECT CSUB-OUT TO BE "!@ !/ !: !` !~"
+           EXPECT CSUB-OUT-LEN TO BE 14
+           MOVE "!" TO CSUB-IN
+           SET CSUB-START TO TRUE
+           PERFORM SUBSTITUTE-VALUES
+           EXPECT CSUB-STATUS TO BE "00"
+           EXPECT CSUB-OUT TO BE "!"
+           EXPECT CSUB-OUT-LEN TO BE 1
+
+       TESTCASE "TC-SUB-007 ![ ] asks the caller for its value"
+           MOVE "ECHO ![1+2]!" TO CSUB-IN
+           SET CSUB-START TO TRUE
+           PERFORM SUBSTITUTE-VALUES
+           EXPECT CSUB-STATUS TO BE "01"
+           EXPECT CSUB-EXPR TO BE "1+2"
+           MOVE "3" TO CSUB-VALUE
+           MOVE 1 TO CSUB-VALUE-LEN
+           PERFORM SUBSTITUTE-VALUES
+           EXPECT CSUB-STATUS TO BE "00"
+           EXPECT CSUB-OUT TO BE "ECHO 3!"
+           EXPECT CSUB-OUT-LEN TO BE 7
+           EXPECT CSUB-EXPR TO BE SPACES
+           MOVE "![a]![ b ]" TO CSUB-IN
+           SET CSUB-START TO TRUE
+           PERFORM SUBSTITUTE-VALUES
+           EXPECT CSUB-STATUS TO BE "01"
+           EXPECT CSUB-EXPR TO BE "a"
+           MOVE "xy" TO CSUB-VALUE
+           MOVE 2 TO CSUB-VALUE-LEN
+           PERFORM SUBSTITUTE-VALUES
+           EXPECT CSUB-STATUS TO BE "01"
+           EXPECT CSUB-EXPR TO BE " b "
+           MOVE "z " TO CSUB-VALUE
+           MOVE 2 TO CSUB-VALUE-LEN
+           PERFORM SUBSTITUTE-VALUES
+           EXPECT CSUB-STATUS TO BE "00"
+           EXPECT CSUB-OUT TO BE "xyz"
+           EXPECT CSUB-OUT-LEN TO BE 3
+           MOVE "![]" TO CSUB-IN
+           SET CSUB-START TO TRUE
+           PERFORM SUBSTITUTE-VALUES
+           EXPECT CSUB-STATUS TO BE "01"
+           EXPECT CSUB-EXPR TO BE SPACES
+
+       TESTCASE "TC-SUB-008 brackets in quotes do not close it"
+           MOVE '![POS("]",X)]' TO CSUB-IN
+           SET CSUB-START TO TRUE
+           PERFORM SUBSTITUTE-VALUES
+           EXPECT CSUB-STATUS TO BE "01"
+           EXPECT CSUB-EXPR TO BE 'POS("]",X)'
+           MOVE "![LEN(']')]" TO CSUB-IN
+           SET CSUB-START TO TRUE
+           PERFORM SUBSTITUTE-VALUES
+           EXPECT CSUB-STATUS TO BE "01"
+           EXPECT CSUB-EXPR TO BE "LEN(']')"
+           MOVE "![LEN(""'"")]" TO CSUB-IN
+           SET CSUB-START TO TRUE
+           PERFORM SUBSTITUTE-VALUES
+           EXPECT CSUB-STATUS TO BE "01"
+           EXPECT CSUB-EXPR TO BE "LEN(""'"")"
+           MOVE '!["a]' TO CSUB-IN
+           SET CSUB-START TO TRUE
+           PERFORM SUBSTITUTE-VALUES
+           EXPECT CSUB-STATUS TO BE "15"
+           MOVE "![a" TO CSUB-IN
+           SET CSUB-START TO TRUE
+           PERFORM SUBSTITUTE-VALUES
+           EXPECT CSUB-STATUS TO BE "15"
+           MOVE "!{MONTH" TO CSUB-IN
+           SET CSUB-START TO TRUE
+           PERFORM SUBSTITUTE-VALUES
+           EXPECT CSUB-STATUS TO BE "15"
+           MOVE "![" TO CSUB-IN
+           SET CSUB-START TO TRUE
+           PERFORM SUBSTITUTE-VALUES
+           EXPECT CSUB-STATUS TO BE "15"
+           MOVE "![a}]" TO CSUB-IN
+           SET CSUB-START TO TRUE
+           PERFORM SUBSTITUTE-VALUES
+           EXPECT CSUB-STATUS TO BE "01"
+           EXPECT CSUB-EXPR TO BE "a}"
+           MOVE '!["]"]b' TO CSUB-IN
+           SET CSUB-START TO TRUE
+           PERFORM SUBSTITUTE-VALUES
+           EXPECT CSUB-STATUS TO BE "01"
+           EXPECT CSUB-EXPR TO BE '"]"'
+
+       TESTCASE "TC-SUB-009 the longest command"
+           MOVE ALL "x" TO CSUB-IN
+           MOVE "!MONTH" TO CSUB-IN(275:6)
+           SET CSUB-START TO TRUE
+           PERFORM SUBSTITUTE-VALUES
+           EXPECT CSUB-STATUS TO BE "00"
+           EXPECT CSUB-OUT-LEN TO BE 276
+           EXPECT CSUB-OUT(273:4) TO BE "xx12"
+           MOVE ALL "x" TO CSUB-IN
+           MOVE "!_BIG9" TO CSUB-IN(1:6)
+           MOVE "." TO CSUB-IN(7:1)
+           SET CSUB-START TO TRUE
+           PERFORM SUBSTITUTE-VALUES
+           EXPECT CSUB-STATUS TO BE "14"
+           MOVE SPACE TO CSUB-IN(276:5)
+           SET CSUB-START TO TRUE
+           PERFORM SUBSTITUTE-VALUES
+           EXPECT CSUB-STATUS TO BE "00"
+           EXPECT CSUB-OUT-LEN TO BE 279
+           MOVE "x" TO CSUB-IN(276:1)
+           SET CSUB-START TO TRUE
+           PERFORM SUBSTITUTE-VALUES
+           EXPECT CSUB-STATUS TO BE "00"
+           EXPECT CSUB-OUT-LEN TO BE 280
+           MOVE "x" TO CSUB-IN(277:1)
+           SET CSUB-START TO TRUE
+           PERFORM SUBSTITUTE-VALUES
+           EXPECT CSUB-STATUS TO BE "14"
+           MOVE ALL "!" TO CSUB-IN
+           SET CSUB-START TO TRUE
+           PERFORM SUBSTITUTE-VALUES
+           EXPECT CSUB-STATUS TO BE "00"
+           EXPECT CSUB-OUT-LEN TO BE 140
+           MOVE SPACES TO CSUB-IN
+           MOVE "!" TO CSUB-IN(280:1)
+           SET CSUB-START TO TRUE
+           PERFORM SUBSTITUTE-VALUES
+           EXPECT CSUB-STATUS TO BE "00"
+           EXPECT CSUB-OUT-LEN TO BE 280
+           MOVE SPACES TO CSUB-IN
+           MOVE "![1]" TO CSUB-IN(277:4)
+           SET CSUB-START TO TRUE
+           PERFORM SUBSTITUTE-VALUES
+           EXPECT CSUB-STATUS TO BE "01"
+           EXPECT CSUB-EXPR TO BE "1"
+
+       TESTCASE "TC-SUB-010 every variable can be named"
+           PERFORM VARYING T-N FROM 9 BY 1 UNTIL T-N > 200
+               MOVE "I" TO CVAR-TYPE(T-N)
+               MOVE 0 TO CVAR-NUM(T-N)
+           END-PERFORM
+           MOVE 200 TO CVAR-COUNT
+           MOVE "LAST" TO CVAR-NAME(200)
+           MOVE 7 TO CVAR-NUM(200)
+           MOVE "!last" TO CSUB-IN
+           SET CSUB-START TO TRUE
+           PERFORM SUBSTITUTE-VALUES
+           EXPECT CSUB-STATUS TO BE "00"
+           EXPECT CSUB-OUT TO BE "7"
+           EXPECT CSUB-OUT-LEN TO BE 1

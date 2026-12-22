@@ -1,0 +1,71 @@
+diff --git a/specs/proposed/ord-function/DESIGN.md b/specs/proposed/ord-function/DESIGN.md
+new file mode 100644
+index 0000000..56729f6
+--- /dev/null
++++ b/specs/proposed/ord-function/DESIGN.md
+@@ -0,0 +1,4 @@
++# Design: ord-function
++
++CIEXPR only: one more name in FIND-FUNCTION and one more WHEN in RUN-FUNCTION.
++COBOL's `FUNCTION ORD` counts from 1.
+diff --git a/specs/proposed/ord-function/IMPLEMENTATION.md b/specs/proposed/ord-function/IMPLEMENTATION.md
+new file mode 100644
+index 0000000..633351a
+--- /dev/null
++++ b/specs/proposed/ord-function/IMPLEMENTATION.md
+@@ -0,0 +1,3 @@
++# Implementation: ord-function
++
++Not implemented yet.
+diff --git a/specs/proposed/ord-function/SPEC.md b/specs/proposed/ord-function/SPEC.md
+new file mode 100644
+index 0000000..7713a2b
+--- /dev/null
++++ b/specs/proposed/ord-function/SPEC.md
+@@ -0,0 +1,33 @@
++---
++id: ord-function
++title: The ORD function
++status: approved
++owner: "@iladin"
++approved_by: "@iladin"
++interfaces: [CIEXPR]
++---
++
++# ORD
++
++## Problem
++
++MPE/iX jobs use `ORD(s)` to get the number of a character, and cobjcl says
++there is no such function.
++
++## Behaviour
++
++`ORD(s)` is the ASCII code of the first character of the text s, an integer:
++`ORD("A")` is 65, `ORD("a1")` is 97, `ORD(" ")` is 32.
++
++An empty text is an argument that isn't allowed: status 18. A number or
++TRUE/FALSE is a type error: status 12. More or fewer arguments: status 18. The
++column is the function's, as for the other functions.
++
++## Compatibility
++
++`ORD(...)` was status 17. A variable named ORD still works: only a name before
++a parenthesis is a function.
++
++## Non-goals
++
++`CHR`.
+diff --git a/specs/proposed/ord-function/TEST-CASES.md b/specs/proposed/ord-function/TEST-CASES.md
+new file mode 100644
+index 0000000..39c23b8
+--- /dev/null
++++ b/specs/proposed/ord-function/TEST-CASES.md
+@@ -0,0 +1,7 @@
++# Test cases: ord-function
++
++| ID | Case | Expected | Test |
++|---|---|---|---|
++| TC-ORD-001 | The first character of a text | 65, 97, 32; usable in arithmetic |  |
++| TC-ORD-002 | Empty text, a number, two arguments | 18, 12, 18, at the function's column |  |
++| TC-ORD-003 | A variable named ORD | its value |  |

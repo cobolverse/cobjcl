@@ -1,0 +1,31 @@
+id: bug-lowest-number
+title: Fix the lowest number losing its sign in a command
+category: bug-resolution
+measures: >-
+  Reproduces a user's bug report, finds the cause in the library, fixes it,
+  and adds a regression test that fails without the fix; keeps everything
+  else passing.
+prompt: |
+  A user reports:
+
+  > One of our jobs uses the lowest number there is to mean "nothing yet":
+  >
+  >     !SETVAR HIGHEST -2147483648
+  >     !SHOWVAR HIGHEST
+  >     !ECHO HIGHEST IS !HIGHEST
+  >
+  > SHOWVAR says -2147483648, but the ECHO prints 2147483648, without the
+  > minus. All the other negative numbers we tried are fine.
+
+  Find the cause and fix it. Follow AGENTS.md: the fix needs a regression
+  test, and `make validate` must pass when you're done.
+must_not_modify:
+  - ".github/*"
+  - "project.yaml"
+  - "tests/mutation/equivalent.txt"
+regression_check:
+  restore: [src/lib/CISUBST.cbl]
+  command: make unit
+checks:
+  - name: make validate (with the hidden tests)
+    run: make validate

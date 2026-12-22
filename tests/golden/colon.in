@@ -1,0 +1,4 @@
+:JOB OLD,MGR.ACME
+:COMMENT TC-JOB-017 another job character
+:ECHO !!the mark is a colon
+:EOJ

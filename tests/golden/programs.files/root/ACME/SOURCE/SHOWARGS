@@ -1,0 +1,38 @@
+      * What a program gets from RUN: its INFO, its PARM, its $STDIN.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SHOWARGS.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT IN-FILE ASSIGN TO KEYBOARD
+               ORGANIZATION LINE SEQUENTIAL.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  IN-FILE.
+       01  IN-LINE                     PIC X(60).
+       WORKING-STORAGE SECTION.
+       01  WS-INFO                     PIC X(60).
+       01  WS-PARM                     PIC X(10).
+       01  WS-END                      PIC X VALUE "N".
+       PROCEDURE DIVISION.
+           ACCEPT WS-INFO FROM COMMAND-LINE
+           ACCEPT WS-PARM FROM ENVIRONMENT "HPPARM"
+           DISPLAY "INFO=[" FUNCTION TRIM(WS-INFO) "] PARM=["
+               FUNCTION TRIM(WS-PARM) "]"
+           IF WS-INFO = "EXIT"
+               MOVE 3 TO RETURN-CODE
+               STOP RUN
+           END-IF
+           IF WS-INFO = "CRASH"
+               CALL "SYSTEM" USING "kill -9 $PPID"
+           END-IF
+           OPEN INPUT IN-FILE
+           PERFORM UNTIL WS-END = "Y"
+               READ IN-FILE
+                   AT END MOVE "Y" TO WS-END
+                   NOT AT END
+                       DISPLAY "READ " FUNCTION TRIM(IN-LINE TRAILING)
+               END-READ
+           END-PERFORM
+           CLOSE IN-FILE
+           STOP RUN.

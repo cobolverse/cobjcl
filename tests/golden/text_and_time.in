@@ -1,0 +1,33 @@
+!job words,mgr.acme
+!comment TC-JOB-012 CALC, INPUT, SHOWTIME, PAUSE, &, FINFO, lower case
+!calc 255
+!calc -1
+!calc "a" + "b"
+!calc 1 < 2
+!showvar hpresult
+!continue
+!calc 1 + 
+!input name=who;prompt="Who is it?"
+Grace
+!echo Hello !who
+!echo this is &
+!one line
+!echo from a file > F
+!input who < F
+!echo !who
+!continue
+!input who
+!showtime
+!pause 0
+!tellop to the console
+!tell mgr.acme to nobody
+!echo ![finfo("EMPWK51.DATA",0)] ![finfo("NOPE","EXISTS")] ![finfo("EMPWK51.DATA",19)] ![finfo("EMPWK51.DATA","EOF")]
+!echo ![hpyyyy*10000 + hpmonth*100 + hpdate] !hpuser !hpgroup !hpaccount !hpjobname !hpjobnum !hpday !hphour
+!continue
+!echo ![finfo("NOPE",19)]
+!continue
+!echo ![finfo("NOPE",99)]
+!continue
+!echo ![finfo("NOPE")]
+!echo ![len("finfo(") + finfo("EMPWK51.DATA",19)]
+!eoj

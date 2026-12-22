@@ -1,0 +1,365 @@
+      *> Unit tests for src/lib/MPENAME.cbl (cutlass suite).
+      *> Cases: specs/implemented/file-names/TEST-CASES.md.
+       TESTSUITE "MPENAME: file names and where they are"
+       PROGRAM "../../src/lib/MPENAME.cbl"
+
+       BEFORE-EACH
+           MOVE SPACES TO CNAM-REC
+           MOVE "PUB" TO CNAM-HOME-GROUP
+           MOVE "ACME" TO CNAM-HOME-ACCOUNT
+
+       TESTCASE "TC-NAME-001 a file in the logon group"
+           MOVE "payroll" TO CNAM-TEXT
+           PERFORM READ-NAME
+           EXPECT CNAM-STATUS TO BE "00"
+           EXPECT CNAM-KIND TO BE "M"
+           EXPECT CNAM-FILE TO BE "PAYROLL"
+           EXPECT CNAM-GROUP TO BE "PUB"
+           EXPECT CNAM-ACCOUNT TO BE "ACME"
+           EXPECT CNAM-PATH TO BE "ACME/PUB/PAYROLL"
+           MOVE "A" TO CNAM-TEXT
+           PERFORM READ-NAME
+           EXPECT CNAM-STATUS TO BE "00"
+           EXPECT CNAM-KIND TO BE "M"
+           EXPECT CNAM-FILE TO BE "A"
+           EXPECT CNAM-GROUP TO BE "PUB"
+           EXPECT CNAM-ACCOUNT TO BE "ACME"
+           EXPECT CNAM-PATH TO BE "ACME/PUB/A"
+           MOVE "A2345678" TO CNAM-TEXT
+           PERFORM READ-NAME
+           EXPECT CNAM-STATUS TO BE "00"
+           EXPECT CNAM-KIND TO BE "M"
+           EXPECT CNAM-FILE TO BE "A2345678"
+           EXPECT CNAM-PATH TO BE "ACME/PUB/A2345678"
+
+       TESTCASE "TC-NAME-002 another group, another account"
+           MOVE "PAY.data" TO CNAM-TEXT
+           PERFORM READ-NAME
+           EXPECT CNAM-STATUS TO BE "00"
+           EXPECT CNAM-KIND TO BE "M"
+           EXPECT CNAM-FILE TO BE "PAY"
+           EXPECT CNAM-GROUP TO BE "DATA"
+           EXPECT CNAM-ACCOUNT TO BE "ACME"
+           EXPECT CNAM-PATH TO BE "ACME/DATA/PAY"
+           MOVE "PAY.DATA.CORP9" TO CNAM-TEXT
+           PERFORM READ-NAME
+           EXPECT CNAM-STATUS TO BE "00"
+           EXPECT CNAM-KIND TO BE "M"
+           EXPECT CNAM-FILE TO BE "PAY"
+           EXPECT CNAM-GROUP TO BE "DATA"
+           EXPECT CNAM-ACCOUNT TO BE "CORP9"
+           EXPECT CNAM-PATH TO BE "CORP9/DATA/PAY"
+           MOVE "A.G2345678.A2345678" TO CNAM-TEXT
+           PERFORM READ-NAME
+           EXPECT CNAM-STATUS TO BE "00"
+           EXPECT CNAM-KIND TO BE "M"
+           EXPECT CNAM-PATH TO BE "A2345678/G2345678/A"
+
+       TESTCASE "TC-NAME-003 a lockword is read and left out"
+           MOVE "PAY/SECRET.DATA" TO CNAM-TEXT
+           PERFORM READ-NAME
+           EXPECT CNAM-STATUS TO BE "00"
+           EXPECT CNAM-KIND TO BE "M"
+           EXPECT CNAM-FILE TO BE "PAY"
+           EXPECT CNAM-GROUP TO BE "DATA"
+           EXPECT CNAM-ACCOUNT TO BE "ACME"
+           EXPECT CNAM-PATH TO BE "ACME/DATA/PAY"
+           MOVE "PAY/SECRET" TO CNAM-TEXT
+           PERFORM READ-NAME
+           EXPECT CNAM-STATUS TO BE "00"
+           EXPECT CNAM-KIND TO BE "M"
+           EXPECT CNAM-FILE TO BE "PAY"
+           EXPECT CNAM-GROUP TO BE "PUB"
+           EXPECT CNAM-PATH TO BE "ACME/PUB/PAY"
+           MOVE "PAY/" TO CNAM-TEXT
+           PERFORM READ-NAME
+           EXPECT CNAM-STATUS TO BE "10"
+           MOVE "PAY/TOOLONGLOCK" TO CNAM-TEXT
+           PERFORM READ-NAME
+           EXPECT CNAM-STATUS TO BE "11"
+           MOVE "PAY.G/L" TO CNAM-TEXT
+           PERFORM READ-NAME
+           EXPECT CNAM-STATUS TO BE "10"
+
+       TESTCASE "TC-NAME-004 names MPE/iX can't have"
+           MOVE SPACES TO CNAM-TEXT
+           PERFORM READ-NAME
+           EXPECT CNAM-STATUS TO BE "01"
+           MOVE "9PAY" TO CNAM-TEXT
+           PERFORM READ-NAME
+           EXPECT CNAM-STATUS TO BE "10"
+           MOVE "PAY-1" TO CNAM-TEXT
+           PERFORM READ-NAME
+           EXPECT CNAM-STATUS TO BE "10"
+           MOVE "PAY_1" TO CNAM-TEXT
+           PERFORM READ-NAME
+           EXPECT CNAM-STATUS TO BE "10"
+           MOVE "PAY." TO CNAM-TEXT
+           PERFORM READ-NAME
+           EXPECT CNAM-STATUS TO BE "10"
+           MOVE "PAY..X" TO CNAM-TEXT
+           PERFORM READ-NAME
+           EXPECT CNAM-STATUS TO BE "10"
+           MOVE ".DATA" TO CNAM-TEXT
+           PERFORM READ-NAME
+           EXPECT CNAM-STATUS TO BE "10"
+           MOVE "PAYROLL12" TO CNAM-TEXT
+           PERFORM READ-NAME
+           EXPECT CNAM-STATUS TO BE "11"
+           MOVE "A.TOOLONGGR" TO CNAM-TEXT
+           PERFORM READ-NAME
+           EXPECT CNAM-STATUS TO BE "11"
+           MOVE "A.B.C.D" TO CNAM-TEXT
+           PERFORM READ-NAME
+           EXPECT CNAM-STATUS TO BE "10"
+           MOVE "A B" TO CNAM-TEXT
+           PERFORM READ-NAME
+           EXPECT CNAM-STATUS TO BE "10"
+           MOVE "PAY;" TO CNAM-TEXT
+           PERFORM READ-NAME
+           EXPECT CNAM-STATUS TO BE "10"
+           MOVE "PAY$" TO CNAM-TEXT
+           PERFORM READ-NAME
+           EXPECT CNAM-STATUS TO BE "10"
+           MOVE "A.9G" TO CNAM-TEXT
+           PERFORM READ-NAME
+           EXPECT CNAM-STATUS TO BE "10"
+           MOVE "A.G.TOOLONGAC" TO CNAM-TEXT
+           PERFORM READ-NAME
+           EXPECT CNAM-STATUS TO BE "11"
+           MOVE " A" TO CNAM-TEXT
+           PERFORM READ-NAME
+           EXPECT CNAM-STATUS TO BE "10"
+           MOVE "A@" TO CNAM-TEXT
+           PERFORM READ-NAME
+           EXPECT CNAM-STATUS TO BE "10"
+           MOVE "A[" TO CNAM-TEXT
+           PERFORM READ-NAME
+           EXPECT CNAM-STATUS TO BE "10"
+           MOVE "A:" TO CNAM-TEXT
+           PERFORM READ-NAME
+           EXPECT CNAM-STATUS TO BE "10"
+           MOVE "0A" TO CNAM-TEXT
+           PERFORM READ-NAME
+           EXPECT CNAM-STATUS TO BE "10"
+           MOVE "Z" TO CNAM-TEXT
+           PERFORM READ-NAME
+           EXPECT CNAM-STATUS TO BE "00"
+           MOVE "Z0Z9" TO CNAM-TEXT
+           PERFORM READ-NAME
+           EXPECT CNAM-STATUS TO BE "00"
+
+       TESTCASE "TC-NAME-005 the six system files"
+           MOVE "$STDIN" TO CNAM-TEXT
+           PERFORM READ-NAME
+           EXPECT CNAM-STATUS TO BE "00"
+           EXPECT CNAM-KIND TO BE "$"
+           EXPECT CNAM-FILE TO BE "STDIN"
+           EXPECT CNAM-GROUP TO BE SPACES
+           EXPECT CNAM-ACCOUNT TO BE SPACES
+           EXPECT CNAM-PATH TO BE SPACES
+           MOVE "$stdinx" TO CNAM-TEXT
+           PERFORM READ-NAME
+           EXPECT CNAM-STATUS TO BE "00"
+           EXPECT CNAM-KIND TO BE "$"
+           EXPECT CNAM-FILE TO BE "STDINX"
+           EXPECT CNAM-GROUP TO BE SPACES
+           EXPECT CNAM-ACCOUNT TO BE SPACES
+           EXPECT CNAM-PATH TO BE SPACES
+           MOVE "$STDLIST" TO CNAM-TEXT
+           PERFORM READ-NAME
+           EXPECT CNAM-STATUS TO BE "00"
+           EXPECT CNAM-KIND TO BE "$"
+           EXPECT CNAM-FILE TO BE "STDLIST"
+           EXPECT CNAM-GROUP TO BE SPACES
+           EXPECT CNAM-ACCOUNT TO BE SPACES
+           EXPECT CNAM-PATH TO BE SPACES
+           MOVE "$NULL" TO CNAM-TEXT
+           PERFORM READ-NAME
+           EXPECT CNAM-STATUS TO BE "00"
+           EXPECT CNAM-KIND TO BE "$"
+           EXPECT CNAM-FILE TO BE "NULL"
+           EXPECT CNAM-GROUP TO BE SPACES
+           EXPECT CNAM-ACCOUNT TO BE SPACES
+           EXPECT CNAM-PATH TO BE SPACES
+           MOVE "$NEWPASS" TO CNAM-TEXT
+           PERFORM READ-NAME
+           EXPECT CNAM-STATUS TO BE "00"
+           EXPECT CNAM-KIND TO BE "$"
+           EXPECT CNAM-FILE TO BE "NEWPASS"
+           EXPECT CNAM-GROUP TO BE SPACES
+           EXPECT CNAM-ACCOUNT TO BE SPACES
+           EXPECT CNAM-PATH TO BE SPACES
+           MOVE "$OLDPASS" TO CNAM-TEXT
+           PERFORM READ-NAME
+           EXPECT CNAM-STATUS TO BE "00"
+           EXPECT CNAM-KIND TO BE "$"
+           EXPECT CNAM-FILE TO BE "OLDPASS"
+           EXPECT CNAM-GROUP TO BE SPACES
+           EXPECT CNAM-ACCOUNT TO BE SPACES
+           EXPECT CNAM-PATH TO BE SPACES
+           MOVE "$OTHER" TO CNAM-TEXT
+           PERFORM READ-NAME
+           EXPECT CNAM-STATUS TO BE "12"
+           MOVE "$" TO CNAM-TEXT
+           PERFORM READ-NAME
+           EXPECT CNAM-STATUS TO BE "10"
+           MOVE "$STDIN.X" TO CNAM-TEXT
+           PERFORM READ-NAME
+           EXPECT CNAM-STATUS TO BE "10"
+           MOVE "$STDLISTXX" TO CNAM-TEXT
+           PERFORM READ-NAME
+           EXPECT CNAM-STATUS TO BE "11"
+
+       TESTCASE "TC-NAME-006 a back reference"
+           MOVE "*print" TO CNAM-TEXT
+           PERFORM READ-NAME
+           EXPECT CNAM-STATUS TO BE "00"
+           EXPECT CNAM-KIND TO BE "*"
+           EXPECT CNAM-FILE TO BE "PRINT"
+           EXPECT CNAM-GROUP TO BE SPACES
+           EXPECT CNAM-ACCOUNT TO BE SPACES
+           EXPECT CNAM-PATH TO BE SPACES
+           MOVE "*" TO CNAM-TEXT
+           PERFORM READ-NAME
+           EXPECT CNAM-STATUS TO BE "10"
+           MOVE "*A.B" TO CNAM-TEXT
+           PERFORM READ-NAME
+           EXPECT CNAM-STATUS TO BE "10"
+           MOVE "*TOOLONGNAME" TO CNAM-TEXT
+           PERFORM READ-NAME
+           EXPECT CNAM-STATUS TO BE "11"
+
+       TESTCASE "TC-NAME-007 path names"
+           MOVE "/tmp/x" TO CNAM-TEXT
+           PERFORM READ-NAME
+           EXPECT CNAM-STATUS TO BE "00"
+           EXPECT CNAM-KIND TO BE "P"
+           EXPECT CNAM-FILE TO BE SPACES
+           EXPECT CNAM-GROUP TO BE SPACES
+           EXPECT CNAM-ACCOUNT TO BE SPACES
+           EXPECT CNAM-PATH TO BE "tmp/x"
+           MOVE "./bin/Run-me_2.sh" TO CNAM-TEXT
+           PERFORM READ-NAME
+           EXPECT CNAM-STATUS TO BE "00"
+           EXPECT CNAM-KIND TO BE "P"
+           EXPECT CNAM-PATH TO BE "ACME/PUB/bin/Run-me_2.sh"
+           MOVE "//a///b/" TO CNAM-TEXT
+           PERFORM READ-NAME
+           EXPECT CNAM-STATUS TO BE "00"
+           EXPECT CNAM-KIND TO BE "P"
+           EXPECT CNAM-PATH TO BE "a/b"
+           MOVE "./a/./b" TO CNAM-TEXT
+           PERFORM READ-NAME
+           EXPECT CNAM-STATUS TO BE "00"
+           EXPECT CNAM-KIND TO BE "P"
+           EXPECT CNAM-PATH TO BE "ACME/PUB/a/b"
+           MOVE "/a.b" TO CNAM-TEXT
+           PERFORM READ-NAME
+           EXPECT CNAM-STATUS TO BE "00"
+           EXPECT CNAM-KIND TO BE "P"
+           EXPECT CNAM-PATH TO BE "a.b"
+           MOVE "./..." TO CNAM-TEXT
+           PERFORM READ-NAME
+           EXPECT CNAM-STATUS TO BE "00"
+           EXPECT CNAM-KIND TO BE "P"
+           EXPECT CNAM-PATH TO BE "ACME/PUB/..."
+           MOVE "/aZ09z" TO CNAM-TEXT
+           PERFORM READ-NAME
+           EXPECT CNAM-STATUS TO BE "00"
+           EXPECT CNAM-KIND TO BE "P"
+           EXPECT CNAM-PATH TO BE "aZ09z"
+           MOVE "./" TO CNAM-TEXT
+           PERFORM READ-NAME
+           EXPECT CNAM-STATUS TO BE "00"
+           EXPECT CNAM-KIND TO BE "P"
+           EXPECT CNAM-PATH TO BE "ACME/PUB"
+
+       TESTCASE "TC-NAME-008 path names that are refused"
+           MOVE "/../etc" TO CNAM-TEXT
+           PERFORM READ-NAME
+           EXPECT CNAM-STATUS TO BE "13"
+           MOVE "./../x" TO CNAM-TEXT
+           PERFORM READ-NAME
+           EXPECT CNAM-STATUS TO BE "13"
+           MOVE "/a/.." TO CNAM-TEXT
+           PERFORM READ-NAME
+           EXPECT CNAM-STATUS TO BE "13"
+           MOVE "/-rf" TO CNAM-TEXT
+           PERFORM READ-NAME
+           EXPECT CNAM-STATUS TO BE "13"
+           MOVE "./a/-x" TO CNAM-TEXT
+           PERFORM READ-NAME
+           EXPECT CNAM-STATUS TO BE "13"
+           MOVE "/a b" TO CNAM-TEXT
+           PERFORM READ-NAME
+           EXPECT CNAM-STATUS TO BE "10"
+           MOVE "/a;b" TO CNAM-TEXT
+           PERFORM READ-NAME
+           EXPECT CNAM-STATUS TO BE "10"
+           MOVE "/a$b" TO CNAM-TEXT
+           PERFORM READ-NAME
+           EXPECT CNAM-STATUS TO BE "10"
+           MOVE "/a`b" TO CNAM-TEXT
+           PERFORM READ-NAME
+           EXPECT CNAM-STATUS TO BE "10"
+           MOVE "/a'b" TO CNAM-TEXT
+           PERFORM READ-NAME
+           EXPECT CNAM-STATUS TO BE "10"
+           MOVE '/a"b' TO CNAM-TEXT
+           PERFORM READ-NAME
+           EXPECT CNAM-STATUS TO BE "10"
+           MOVE "/a[b" TO CNAM-TEXT
+           PERFORM READ-NAME
+           EXPECT CNAM-STATUS TO BE "10"
+           MOVE "/a@b" TO CNAM-TEXT
+           PERFORM READ-NAME
+           EXPECT CNAM-STATUS TO BE "10"
+           MOVE "/a:b" TO CNAM-TEXT
+           PERFORM READ-NAME
+           EXPECT CNAM-STATUS TO BE "10"
+           MOVE "/" TO CNAM-TEXT
+           PERFORM READ-NAME
+           EXPECT CNAM-STATUS TO BE "01"
+           MOVE "/./" TO CNAM-TEXT
+           PERFORM READ-NAME
+           EXPECT CNAM-STATUS TO BE "01"
+           MOVE "/a*" TO CNAM-TEXT
+           PERFORM READ-NAME
+           EXPECT CNAM-STATUS TO BE "10"
+
+       TESTCASE "TC-NAME-009 the longest path"
+           MOVE ALL "a" TO CNAM-TEXT
+           MOVE "/" TO CNAM-TEXT(1:1)
+           PERFORM READ-NAME
+           EXPECT CNAM-STATUS TO BE "00"
+           EXPECT CNAM-PATH(279:2) TO BE "a"
+           MOVE "./" TO CNAM-TEXT(1:2)
+           MOVE SPACES TO CNAM-TEXT(273:8)
+           PERFORM READ-NAME
+           EXPECT CNAM-STATUS TO BE "00"
+           EXPECT CNAM-PATH(279:2) TO BE "a"
+           MOVE "a" TO CNAM-TEXT(273:1)
+           PERFORM READ-NAME
+           EXPECT CNAM-STATUS TO BE "00"
+           EXPECT CNAM-PATH(279:2) TO BE "aa"
+           MOVE "aa" TO CNAM-TEXT(273:2)
+           PERFORM READ-NAME
+           EXPECT CNAM-STATUS TO BE "11"
+
+       TESTCASE "TC-NAME-010 nothing is left over from the call before"
+           MOVE "PAY.DATA.CORP" TO CNAM-TEXT
+           PERFORM READ-NAME
+           EXPECT CNAM-STATUS TO BE "00"
+           MOVE "$NULL" TO CNAM-TEXT
+           PERFORM READ-NAME
+           EXPECT CNAM-STATUS TO BE "00"
+           EXPECT CNAM-KIND TO BE "$"
+           EXPECT CNAM-FILE TO BE "NULL"
+           EXPECT CNAM-GROUP TO BE SPACES
+           EXPECT CNAM-ACCOUNT TO BE SPACES
+           EXPECT CNAM-PATH TO BE SPACES
+           MOVE "9" TO CNAM-TEXT
+           PERFORM READ-NAME
+           EXPECT CNAM-STATUS TO BE "10"
+           EXPECT CNAM-PATH TO BE SPACES

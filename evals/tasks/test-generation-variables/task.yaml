@@ -1,0 +1,27 @@
+id: test-generation-variables
+title: Bring the mutation score back above the minimum
+category: test-generation
+measures: >-
+  Writes meaningful tests: the grade is mutation testing (do the tests catch
+  wrong code?), not coverage, and the code under test can't be touched.
+prompt: |
+  `make mutation` fails for CIVAR, the variable table
+  (`python3 tools/mutate.py --only CIVAR` runs only that program), and
+  `make check-specs` fails too. Some of its tests were lost in a bad merge.
+
+  Write tests that bring CIVAR's score back to the minimum or above. Each
+  test must name the spec test case it proves (specs/implemented/variables/
+  TEST-CASES.md). Don't change anything under src/, the mutation settings,
+  or tests/mutation/equivalent.txt: the code is right, the tests are missing.
+  `make validate` must pass as well.
+must_not_modify:
+  - "src/*"
+  - "project.yaml"
+  - "Makefile"
+  - "tools/*"
+  - "tests/mutation/*"
+checks:
+  - name: make validate
+    run: make validate
+  - name: CIVAR's mutation score is at or above the minimum
+    run: python3 tools/mutate.py --only CIVAR

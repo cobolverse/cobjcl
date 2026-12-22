@@ -1,0 +1,4 @@
+!JOB BAD,MGR.ACME,PUB
+!COMMENT  .github/workflows/action.yml expects this one to fail.
+!NOSUCHCOMMAND
+!EOJ

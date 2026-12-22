@@ -1,0 +1,54 @@
+:JOB MGR.ACME
+JOB NUMBER = #J1
+TUE, DEC 22, 2026,  9:00 AM
+cobjcl 0.1.0: MPE/iX job streams, run by COBOL
+:COMMENT TC-JOB-015 what JOB takes
+:SHOWVAR HPJOBNAME,HPUSER,HPGROUP
+HPJOBNAME =
+HPUSER = MGR
+HPGROUP = PUB
+END OF JOB #J1.  ELAPSED SEC. = 0.  TUE, DEC 22, 2026,  9:00 AM
+:JOB J2,USER.ACCT,GRP;OUTCLASS=,1;HIPRI
+JOB NUMBER = #J2
+TUE, DEC 22, 2026,  9:00 AM
+cobjcl 0.1.0: MPE/iX job streams, run by COBOL
+:SHOWVAR HPJOBNAME,HPGROUP
+HPJOBNAME = J2
+HPGROUP = GRP
+:EOJ
+END OF JOB #J2.  ELAPSED SEC. = 0.  TUE, DEC 22, 2026,  9:00 AM
+:JOB
+Syntax error in the JOB command:
+JOB [name,]user.account[,group]
+REMAINDER OF JOB FLUSHED.
+END OF JOB #J3.  ELAPSED SEC. = 0.  TUE, DEC 22, 2026,  9:00 AM
+:JOB TOOLONGNAME,MGR.ACME
+Syntax error in the JOB command:
+JOB [name,]user.account[,group]
+REMAINDER OF JOB FLUSHED.
+END OF JOB #J4.  ELAPSED SEC. = 0.  TUE, DEC 22, 2026,  9:00 AM
+:JOB NOACCT,MGR
+Syntax error in the JOB command:
+JOB [name,]user.account[,group]
+REMAINDER OF JOB FLUSHED.
+END OF JOB #J5.  ELAPSED SEC. = 0.  TUE, DEC 22, 2026,  9:00 AM
+:JOB ....,MGR.ACME
+Syntax error in the JOB command:
+JOB [name,]user.account[,group]
+REMAINDER OF JOB FLUSHED.
+END OF JOB #J6.  ELAPSED SEC. = 0.  TUE, DEC 22, 2026,  9:00 AM
+:JOB X,U.A.B
+Syntax error in the JOB command:
+JOB [name,]user.account[,group]
+REMAINDER OF JOB FLUSHED.
+END OF JOB #J7.  ELAPSED SEC. = 0.  TUE, DEC 22, 2026,  9:00 AM
+:JOB X,U.A,G.H
+Syntax error in the JOB command:
+JOB [name,]user.account[,group]
+REMAINDER OF JOB FLUSHED.
+END OF JOB #J8.  ELAPSED SEC. = 0.  TUE, DEC 22, 2026,  9:00 AM
+:JOB $NULL.X
+Syntax error in the JOB command:
+JOB [name,]user.account[,group]
+REMAINDER OF JOB FLUSHED.
+END OF JOB #J9.  ELAPSED SEC. = 0.  TUE, DEC 22, 2026,  9:00 AM

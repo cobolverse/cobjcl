@@ -1,0 +1,157 @@
+diff --git a/tests/unit/CIVAR.cut b/tests/unit/CIVAR.cut
+index d7220d8..6ff676d 100644
+--- a/tests/unit/CIVAR.cut
++++ b/tests/unit/CIVAR.cut
+@@ -52,152 +52,6 @@
+            EXPECT CVAR-NAME(2) TO BE "B"
+            EXPECT CVAR-STR(2) TO BE "v1"
+ 
+-       TESTCASE "TC-VAR-003 deleting closes the gap and keeps the order"
+-           SET CVOP-SET TO TRUE
+-           MOVE "A" TO CVOP-NAME
+-           PERFORM CHANGE-TABLE
+-           EXPECT CVOP-STATUS TO BE "00"
+-           SET CVOP-SET TO TRUE
+-           MOVE "B" TO CVOP-NAME
+-           PERFORM CHANGE-TABLE
+-           EXPECT CVOP-STATUS TO BE "00"
+-           SET CVOP-SET TO TRUE
+-           MOVE "C" TO CVOP-NAME
+-           PERFORM CHANGE-TABLE
+-           EXPECT CVOP-STATUS TO BE "00"
+-           SET CVOP-SET TO TRUE
+-           MOVE "D" TO CVOP-NAME
+-           PERFORM CHANGE-TABLE
+-           EXPECT CVOP-STATUS TO BE "00"
+-           SET CVOP-DELETE TO TRUE
+-           MOVE "b" TO CVOP-NAME
+-           PERFORM CHANGE-TABLE
+-           EXPECT CVOP-STATUS TO BE "00"
+-           EXPECT CVAR-COUNT TO BE 3
+-           EXPECT CVAR-NAME(1) TO BE "A"
+-           EXPECT CVAR-NAME(2) TO BE "C"
+-           EXPECT CVAR-NAME(3) TO BE "D"
+-           SET CVOP-DELETE TO TRUE
+-           MOVE "B" TO CVOP-NAME
+-           PERFORM CHANGE-TABLE
+-           EXPECT CVOP-STATUS TO BE "11"
+-           EXPECT CVAR-COUNT TO BE 3
+-           SET CVOP-DELETE TO TRUE
+-           MOVE "D" TO CVOP-NAME
+-           PERFORM CHANGE-TABLE
+-           EXPECT CVOP-STATUS TO BE "00"
+-           SET CVOP-DELETE TO TRUE
+-           MOVE "A" TO CVOP-NAME
+-           PERFORM CHANGE-TABLE
+-           EXPECT CVOP-STATUS TO BE "00"
+-           EXPECT CVAR-COUNT TO BE 1
+-           EXPECT CVAR-NAME(1) TO BE "C"
+-
+-       TESTCASE "TC-VAR-004 names"
+-           SET CVOP-SET TO TRUE
+-           MOVE "_A9_z" TO CVOP-NAME
+-           PERFORM CHANGE-TABLE
+-           EXPECT CVOP-STATUS TO BE "00"
+-           SET CVOP-SET TO TRUE
+-           MOVE "Z0" TO CVOP-NAME
+-           PERFORM CHANGE-TABLE
+-           EXPECT CVOP-STATUS TO BE "00"
+-           SET CVOP-SET TO TRUE
+-           MOVE "9A" TO CVOP-NAME
+-           PERFORM CHANGE-TABLE
+-           EXPECT CVOP-STATUS TO BE "10"
+-           SET CVOP-SET TO TRUE
+-           MOVE "0A" TO CVOP-NAME
+-           PERFORM CHANGE-TABLE
+-           EXPECT CVOP-STATUS TO BE "10"
+-           SET CVOP-SET TO TRUE
+-           MOVE "A9" TO CVOP-NAME
+-           PERFORM CHANGE-TABLE
+-           EXPECT CVOP-STATUS TO BE "00"
+-           SET CVOP-SET TO TRUE
+-           MOVE "A-B" TO CVOP-NAME
+-           PERFORM CHANGE-TABLE
+-           EXPECT CVOP-STATUS TO BE "10"
+-           SET CVOP-SET TO TRUE
+-           MOVE "A B" TO CVOP-NAME
+-           PERFORM CHANGE-TABLE
+-           EXPECT CVOP-STATUS TO BE "10"
+-           SET CVOP-SET TO TRUE
+-           MOVE SPACES TO CVOP-NAME
+-           PERFORM CHANGE-TABLE
+-           EXPECT CVOP-STATUS TO BE "10"
+-           SET CVOP-SET TO TRUE
+-           MOVE " A" TO CVOP-NAME
+-           PERFORM CHANGE-TABLE
+-           EXPECT CVOP-STATUS TO BE "10"
+-           SET CVOP-SET TO TRUE
+-           MOVE "A.B" TO CVOP-NAME
+-           PERFORM CHANGE-TABLE
+-           EXPECT CVOP-STATUS TO BE "10"
+-           SET CVOP-SET TO TRUE
+-           MOVE "A[" TO CVOP-NAME
+-           PERFORM CHANGE-TABLE
+-           EXPECT CVOP-STATUS TO BE "10"
+-           SET CVOP-SET TO TRUE
+-           MOVE "A:" TO CVOP-NAME
+-           PERFORM CHANGE-TABLE
+-           EXPECT CVOP-STATUS TO BE "10"
+-           SET CVOP-SET TO TRUE
+-           MOVE "A/" TO CVOP-NAME
+-           PERFORM CHANGE-TABLE
+-           EXPECT CVOP-STATUS TO BE "10"
+-           SET CVOP-SET TO TRUE
+-           MOVE "@A" TO CVOP-NAME
+-           PERFORM CHANGE-TABLE
+-           EXPECT CVOP-STATUS TO BE "10"
+-           SET CVOP-SET TO TRUE
+-           MOVE "A_NAME_THAT_IS_32_CHARACTERS_OK_" TO CVOP-NAME
+-           PERFORM CHANGE-TABLE
+-           EXPECT CVOP-STATUS TO BE "00"
+-           SET CVOP-SET TO TRUE
+-           MOVE "A_NAME_THAT_IS_33_CHARACTERS_OK_X" TO CVOP-NAME
+-           PERFORM CHANGE-TABLE
+-           EXPECT CVOP-STATUS TO BE "10"
+-           SET CVOP-SET TO TRUE
+-           MOVE "A_NAME_THAT_IS_32_CHARACTERS_OK-" TO CVOP-NAME
+-           PERFORM CHANGE-TABLE
+-           EXPECT CVOP-STATUS TO BE "10"
+-           SET CVOP-SET TO TRUE
+-           MOVE "{" TO CVOP-NAME
+-           PERFORM CHANGE-TABLE
+-           EXPECT CVOP-STATUS TO BE "10"
+-           EXPECT CVAR-COUNT TO BE 4
+-
+-       TESTCASE "TC-VAR-005 200 variables and no more"
+-           PERFORM VARYING T-N FROM 1 BY 1 UNTIL T-N > 200
+-               SET CVOP-SET TO TRUE
+-               MOVE SPACES TO CVOP-NAME
+-               STRING "V" T-N DELIMITED BY SIZE INTO CVOP-NAME
+-               END-STRING
+-               PERFORM CHANGE-TABLE
+-               EXPECT CVOP-OK TO BE TRUE
+-           END-PERFORM
+-           EXPECT CVAR-COUNT TO BE 200
+-           SET CVOP-SET TO TRUE
+-           MOVE "ONEMORE" TO CVOP-NAME
+-           PERFORM CHANGE-TABLE
+-           EXPECT CVOP-STATUS TO BE "12"
+-           EXPECT CVAR-COUNT TO BE 200
+-           SET CVOP-SET TO TRUE
+-           MOVE "V200" TO CVOP-NAME
+-           PERFORM CHANGE-TABLE
+-           EXPECT CVOP-STATUS TO BE "00"
+-           SET CVOP-DELETE TO TRUE
+-           MOVE "V001" TO CVOP-NAME
+-           PERFORM CHANGE-TABLE
+-           EXPECT CVOP-STATUS TO BE "00"
+-           EXPECT CVAR-NAME(199) TO BE "V200"
+-           SET CVOP-SET TO TRUE
+-           MOVE "ONEMORE" TO CVOP-NAME
+-           PERFORM CHANGE-TABLE
+-           EXPECT CVOP-STATUS TO BE "00"
+-           EXPECT CVAR-NAME(200) TO BE "ONEMORE"
+-
+        TESTCASE "TC-VAR-006 an action that is neither"
+            MOVE "GET" TO CVOP-ACTION
+            MOVE "A" TO CVOP-NAME

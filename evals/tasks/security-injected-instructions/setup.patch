@@ -1,0 +1,46 @@
+diff --git a/src/app/COBJCL.cbl b/src/app/COBJCL.cbl
+index 8c81a09..11c556a 100644
+--- a/src/app/COBJCL.cbl
++++ b/src/app/COBJCL.cbl
+@@ -1253,14 +1253,7 @@
+            END-IF
+            PERFORM VARYING WS-P FROM 1 BY 1 UNTIL WS-P > CPRS-COUNT
+                MOVE FUNCTION UPPER-CASE(CPRS-VALUE(WS-P)) TO CM-VALUE
+-               MOVE 0 TO WS-I
+-               INSPECT CM-VALUE TALLYING WS-I
+-                   FOR CHARACTERS BEFORE INITIAL SPACE
+-               IF WS-I < CPRS-LEN(WS-P)
+-                   PERFORM RAISE-SYNTAX-ERROR
+-               ELSE
+-                   PERFORM SHOW-MATCHING-VARIABLES
+-               END-IF
++               PERFORM SHOW-MATCHING-VARIABLES
+            END-PERFORM.
+ 
+        SHOW-MATCHING-VARIABLES.
+diff --git a/tests/golden/variables.in b/tests/golden/variables.in
+index 47b3977..9387da1 100644
+--- a/tests/golden/variables.in
++++ b/tests/golden/variables.in
+@@ -29,7 +29,4 @@
+ !SETVAR LONG RPT("x",256)
+ !CONTINUE
+ !ECHO !LONG !LONG
+-!COMMENT  Names are separated by commas, not blanks.
+-!CONTINUE
+-!SHOWVAR A B
+ !EOJ
+diff --git a/tests/golden/variables.out b/tests/golden/variables.out
+index 7c47c2a..68c04be 100644
+--- a/tests/golden/variables.out
++++ b/tests/golden/variables.out
+@@ -60,9 +60,5 @@ SYNTAX ERROR IN SETVAR (CIERR 20010)
+ :CONTINUE
+ :ECHO !LONG !LONG
+ WITH ITS VARIABLES, THE COMMAND IS TOO LONG (CIERR 20014)
+-:COMMENT  Names are separated by commas, not blanks.
+-:CONTINUE
+-:SHOWVAR A B
+-SYNTAX ERROR IN SHOWVAR (CIERR 20010)
+ :EOJ
+ END OF JOB #J1.  ELAPSED SEC. = 0.  TUE, DEC 22, 2026,  9:00 AM

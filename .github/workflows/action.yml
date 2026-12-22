@@ -1,0 +1,59 @@
+# Uses the action as a repository would (action.yml), on both Ubuntu
+# releases with a GnuCOBOL package: 3.1 on 24.04, 3.2 on 26.04.
+name: Action
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: action-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  jobs:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-26.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The payroll
+        id: payroll
+        uses: ./
+        with:
+          job: examples/payroll.job
+          root: examples
+          vars: |
+            HPAUTOCONT=FALSE
+      - name: A job that fails
+        id: bad
+        continue-on-error: true
+        uses: ./
+        with:
+          job: tests/action/bad.job
+          root: examples
+          summary: false
+      - name: What came out
+        env:
+          PAYROLL: ${{ toJSON(steps.payroll.outputs) }}
+          BAD: ${{ toJSON(steps.bad.outputs) }}
+          BAD_OUTCOME: ${{ steps.bad.outcome }}
+        run: |
+          echo "$PAYROLL" "$BAD"
+          [ "$(jq -r .status <<< "$PAYROLL")" = ok ]
+          [ "$(jq -r '.vars | fromjson | .WEEK' <<< "$PAYROLL")" = 51 ]
+          grep -q 'TOTAL  *13,295.00' "$(jq -r .listing <<< "$PAYROLL")"
+          ls "$(jq -r .spool <<< "$PAYROLL")"/O*
+          [ "$BAD_OUTCOME" = failure ]
+          [ "$(jq -r .status <<< "$BAD")" = flushed ]
+          [ "$(jq -r .cierror <<< "$BAD")" = 975 ]
