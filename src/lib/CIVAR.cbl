@@ -22,7 +22,8 @@
 
        CHANGE-TABLE.
            SET CVOP-OK TO TRUE
-           MOVE FUNCTION UPPER-CASE(CVOP-NAME) TO WS-NAME
+           MOVE CVOP-NAME TO WS-NAME
+           INSPECT WS-NAME COPY CIUPPER.
            PERFORM CHECK-NAME
            IF CVOP-OK
                PERFORM FIND-VARIABLE
@@ -80,11 +81,13 @@
            IF WS-FOUND = 0
                SET CVOP-FULL TO TRUE
            ELSE
-               MOVE WS-NAME TO CVAR-NAME(WS-FOUND)
-               MOVE CVOP-TYPE TO CVAR-TYPE(WS-FOUND)
+      * The (1:)s are for cobol2rust (coverage), which can't move all of
+      * a text item into a table twice.
+               MOVE WS-NAME(1:) TO CVAR-NAME(WS-FOUND)
+               MOVE CVOP-TYPE(1:) TO CVAR-TYPE(WS-FOUND)
                MOVE CVOP-NUM TO CVAR-NUM(WS-FOUND)
                MOVE CVOP-LEN TO CVAR-LEN(WS-FOUND)
-               MOVE CVOP-STR TO CVAR-STR(WS-FOUND)
+               MOVE CVOP-STR(1:) TO CVAR-STR(WS-FOUND)
            END-IF.
 
       * The variables after it move up one, so SHOWVAR keeps the order

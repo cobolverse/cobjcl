@@ -19,7 +19,8 @@
        01  WS-I                        PIC 9(4).
        01  WS-FOUND                    PIC 9(4).
        01  WS-NAME                     PIC X(280).
-       01  WS-EDIT                     PIC -(10)9.
+       01  WS-ABSOLUTE                 PIC 9(11).
+       01  WS-DIGITS                   PIC X(11).
        LINKAGE SECTION.
        COPY CVARTAB.
        COPY CSUBREC.
@@ -164,8 +165,8 @@
                MOVE SPACE TO WS-CHAR
            END-IF
            PERFORM UNTIL CSUB-POS > 280 OR WS-CHAR = SPACE
-               MOVE FUNCTION UPPER-CASE(CSUB-IN(CSUB-POS:1))
-                   TO WS-CHAR
+               MOVE CSUB-IN(CSUB-POS:1) TO WS-CHAR
+               INSPECT WS-CHAR COPY CIUPPER.
                IF (WS-CHAR >= "A" AND WS-CHAR <= "Z")
                        OR (WS-CHAR >= "0" AND WS-CHAR <= "9")
                        OR WS-CHAR = "_"
@@ -203,7 +204,8 @@
            END-IF.
 
        FIND-VARIABLE.
-           MOVE FUNCTION UPPER-CASE(CSUB-EXPR) TO WS-NAME
+           MOVE CSUB-EXPR TO WS-NAME
+           INSPECT WS-NAME COPY CIUPPER.
            MOVE 0 TO WS-FOUND
            PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > CVAR-COUNT
                IF CVAR-NAME(WS-I) = WS-NAME
@@ -212,12 +214,17 @@
            END-PERFORM.
 
        EDIT-NUMBER.
-           MOVE CVAR-NUM(WS-FOUND) TO WS-EDIT
-           MOVE 1 TO WS-I
-           PERFORM UNTIL WS-EDIT(WS-I:1) NOT = SPACE
+           MOVE CVAR-NUM(WS-FOUND) TO WS-ABSOLUTE
+           MOVE WS-ABSOLUTE TO WS-DIGITS
+           MOVE 2 TO WS-I
+           PERFORM UNTIL WS-I = 11 OR WS-DIGITS(WS-I:1) NOT = "0"
                ADD 1 TO WS-I
            END-PERFORM
-           MOVE WS-EDIT(WS-I:) TO CSUB-VALUE
+           IF CVAR-NUM(WS-FOUND) < 0
+               SUBTRACT 1 FROM WS-I
+               MOVE "-" TO WS-DIGITS(WS-I:1)
+           END-IF
+           MOVE WS-DIGITS(WS-I:) TO CSUB-VALUE
            COMPUTE CSUB-VALUE-LEN = 12 - WS-I.
 
        ADD-VALUE.

@@ -13,7 +13,7 @@
            05  CVOP-NAME               PIC X(40).
       *    The value, as in CEXPREC.
            05  CVOP-TYPE               PIC X.
-           05  CVOP-NUM                PIC S9(10) SIGN LEADING SEPARATE.
+           05  CVOP-NUM                PIC S9(10).
            05  CVOP-LEN                PIC 9(4).
            05  CVOP-STR                PIC X(256).
            05  CVOP-STATUS             PIC X(2).

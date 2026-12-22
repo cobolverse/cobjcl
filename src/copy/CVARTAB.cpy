@@ -12,6 +12,6 @@
                10  CVAR-NAME           PIC X(32).
       *        What it holds: a number, text, or TRUE/FALSE (1/0).
                10  CVAR-TYPE           PIC X.
-               10  CVAR-NUM            PIC S9(10) SIGN LEADING SEPARATE.
+               10  CVAR-NUM            PIC S9(10).
                10  CVAR-LEN            PIC 9(4).
                10  CVAR-STR            PIC X(256).

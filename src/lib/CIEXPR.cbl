@@ -39,7 +39,9 @@
            "0123456789ABCDEF".
        01  WS-BIG                      PIC S9(18).
        01  WS-COUNT                    PIC S9(18).
-       01  WS-EDIT                     PIC -(10)9.
+       01  WS-ABSOLUTE                 PIC 9(11).
+       01  WS-FACTOR                   PIC 9(11).
+       01  WS-DECIMAL                  PIC X(11).
        01  WS-TEMP                     PIC X(256).
       * The value stack.
        01  VS-TOP                      PIC 9(4).
@@ -225,7 +227,7 @@
            IF SCANNING
                ADD 1 TO VS-LEN(VS-TOP)
                IF VS-LEN(VS-TOP) <= 256
-                   MOVE WS-CHAR TO VS-STR(VS-TOP)(VS-LEN(VS-TOP):1)
+                   MOVE WS-CHAR(1:) TO VS-STR(VS-TOP)(VS-LEN(VS-TOP):1)
                END-IF
            ELSE
                IF VS-LEN(VS-TOP) > 256
@@ -254,8 +256,8 @@
        FIND-DIGIT.
            MOVE 16 TO WS-DIGIT
            IF WS-POS <= 280
-               MOVE FUNCTION UPPER-CASE(CEXP-TEXT(WS-POS:1))
-                   TO WS-CHAR
+               MOVE CEXP-TEXT(WS-POS:1) TO WS-CHAR
+               INSPECT WS-CHAR COPY CIUPPER.
                PERFORM VARYING WS-J FROM 1 BY 1 UNTIL WS-J > 16
                    IF WS-DIGITS(WS-J:1) = WS-CHAR
                        COMPUTE WS-DIGIT = WS-J - 1
@@ -278,8 +280,8 @@
            MOVE 0 TO WS-WORD-LEN
            SET SCANNING TO TRUE
            PERFORM UNTIL SCAN-DONE OR WS-POS > 280
-               MOVE FUNCTION UPPER-CASE(CEXP-TEXT(WS-POS:1))
-                   TO WS-CHAR
+               MOVE CEXP-TEXT(WS-POS:1) TO WS-CHAR
+               INSPECT WS-CHAR COPY CIUPPER.
                IF (WS-CHAR >= "A" AND WS-CHAR <= "Z")
                        OR (WS-CHAR >= "0" AND WS-CHAR <= "9")
                        OR WS-CHAR = "_"
@@ -410,7 +412,7 @@
       * The top value becomes error WS-CODE at the current word.
        MAKE-ERROR-VALUE.
            MOVE "E" TO VS-TYPE(VS-TOP)
-           MOVE WS-CODE TO VS-STR(VS-TOP)
+           MOVE WS-CODE(1:) TO VS-STR(VS-TOP)
            MOVE WS-AT TO VS-NUM(VS-TOP).
 
       * A new, empty text value; the caller fills it in.
@@ -431,11 +433,11 @@
                MOVE 40 TO OS-TOP
                MOVE "19" TO WS-FAIL
            END-IF
-           MOVE WS-CODE TO OS-CODE(OS-TOP)
+           MOVE WS-CODE(1:) TO OS-CODE(OS-TOP)
            MOVE WS-PREC TO OS-PREC(OS-TOP)
            MOVE SPACES TO OS-FUNC(OS-TOP)
            IF WS-PREC = 0
-               MOVE WS-FUNC TO OS-FUNC(OS-TOP)
+               MOVE WS-FUNC(1:) TO OS-FUNC(OS-TOP)
            END-IF
            MOVE 1 TO OS-ARGS(OS-TOP)
            MOVE WS-AT TO OS-AT(OS-TOP)
@@ -684,18 +686,28 @@
            END-EVALUATE
            PERFORM CHECK-RANGE.
 
-      * Two 32-bit factors can need 19 digits; VS-NUM has 18.
+      * Two 32-bit factors can need 19 digits and VS-NUM has 18, so a
+      * product over 32 bits is refused before it is made.
        MULTIPLY-NUMBERS.
-           MULTIPLY VS-NUM(WS-B) BY VS-NUM(WS-A)
-               ON SIZE ERROR
+           MOVE VS-NUM(WS-A) TO WS-ABSOLUTE
+           MOVE VS-NUM(WS-B) TO WS-FACTOR
+           IF WS-ABSOLUTE > 0
+               DIVIDE 2147483648 BY WS-ABSOLUTE GIVING WS-ABSOLUTE
+               IF WS-FACTOR > WS-ABSOLUTE
                    MOVE "14" TO WS-FAIL
-           END-MULTIPLY.
+               END-IF
+           END-IF
+           IF NO-FAILURE
+               COMPUTE VS-NUM(WS-A) = VS-NUM(WS-A) * VS-NUM(WS-B)
+           END-IF.
 
       * 1 and -1 to any power, and 0 to one over 0, need no loop; the
       * others leave 32 bits within 31 steps. A negative power is a
       * fraction, so 0.
        RAISE-NUMBER.
            MOVE VS-NUM(WS-A) TO WS-BIG
+           MOVE VS-NUM(WS-B) TO WS-ABSOLUTE
+           PERFORM TEST-ODD
            EVALUATE TRUE
                WHEN VS-NUM(WS-B) < 0 AND WS-BIG = 0
                    MOVE "13" TO WS-CODE
@@ -703,7 +715,7 @@
                WHEN VS-NUM(WS-B) = 0
                    MOVE 1 TO VS-NUM(WS-A)
                WHEN WS-BIG >= -1 AND WS-BIG <= 1
-                   IF FUNCTION MOD(VS-NUM(WS-B) 2) = 0
+                   IF WS-TRUTH = 0
                        MULTIPLY WS-BIG BY VS-NUM(WS-A)
                    END-IF
                WHEN VS-NUM(WS-B) < 0
@@ -723,7 +735,8 @@
                MOVE "13" TO WS-CODE
                PERFORM MAKE-ERROR-VALUE
            ELSE
-               DIVIDE VS-NUM(WS-B) INTO VS-NUM(WS-A)
+               DIVIDE VS-NUM(WS-A) BY VS-NUM(WS-B)
+                   GIVING VS-NUM(WS-A)
            END-IF.
 
        TAKE-REMAINDER.
@@ -731,9 +744,20 @@
                MOVE "13" TO WS-CODE
                PERFORM MAKE-ERROR-VALUE
            ELSE
-               COMPUTE VS-NUM(WS-A) =
-                   FUNCTION MOD(VS-NUM(WS-A) VS-NUM(WS-B))
+               DIVIDE VS-NUM(WS-A) BY VS-NUM(WS-B) GIVING WS-BIG
+               COMPUTE WS-BIG =
+                   VS-NUM(WS-A) - WS-BIG * VS-NUM(WS-B)
+               IF (WS-BIG > 0 AND VS-NUM(WS-B) < 0)
+                       OR (WS-BIG < 0 AND VS-NUM(WS-B) > 0)
+                   ADD VS-NUM(WS-B) TO WS-BIG
+               END-IF
+               MOVE WS-BIG TO VS-NUM(WS-A)
            END-IF.
+
+      * WS-TRUTH is 1 if WS-ABSOLUTE is odd.
+       TEST-ODD.
+           DIVIDE WS-ABSOLUTE BY 2 GIVING WS-FACTOR
+           COMPUTE WS-TRUTH = WS-ABSOLUTE - 2 * WS-FACTOR.
 
        APPLY-TO-TRUTHS.
            EVALUATE WS-CODE
@@ -799,7 +823,7 @@
            IF WS-I <= VS-LEN(WS-A)
                MOVE VS-STR(WS-A)(WS-I:) TO WS-TEMP
            END-IF
-           MOVE WS-TEMP TO VS-STR(WS-A)(WS-FOUND:)
+           MOVE WS-TEMP(1:) TO VS-STR(WS-A)(WS-FOUND:)
            SUBTRACT VS-LEN(WS-B) FROM VS-LEN(WS-A).
 
       *----------------------------------------------------------------*
@@ -894,7 +918,8 @@
                        PERFORM CHECK-RANGE
                    END-IF
                WHEN "ODD"
-                   COMPUTE WS-TRUTH = FUNCTION MOD(VS-NUM(WS-A) 2)
+                   MOVE VS-NUM(WS-A) TO WS-ABSOLUTE
+                   PERFORM TEST-ODD
                    PERFORM RETURN-TRUTH
                WHEN "DECIMAL"
                    PERFORM WRITE-DECIMAL
@@ -902,11 +927,13 @@
                    MOVE "I" TO VS-TYPE(WS-A)
                    MOVE VS-LEN(WS-A) TO VS-NUM(WS-A)
                WHEN "UPS"
-                   MOVE FUNCTION UPPER-CASE(VS-STR(WS-A)) TO WS-TEMP
-                   MOVE WS-TEMP TO VS-STR(WS-A)
+                   MOVE VS-STR(WS-A) TO WS-TEMP
+                   INSPECT WS-TEMP COPY CIUPPER.
+                   MOVE WS-TEMP(1:) TO VS-STR(WS-A)
                WHEN "DWNS"
-                   MOVE FUNCTION LOWER-CASE(VS-STR(WS-A)) TO WS-TEMP
-                   MOVE WS-TEMP TO VS-STR(WS-A)
+                   MOVE VS-STR(WS-A) TO WS-TEMP
+                   INSPECT WS-TEMP COPY CILOWER.
+                   MOVE WS-TEMP(1:) TO VS-STR(WS-A)
                WHEN "LTRIM"
                    PERFORM TRIM-LEFT
                WHEN "RTRIM"
@@ -944,17 +971,25 @@
            MOVE SPACES TO VS-STR(WS-A).
 
        WRITE-DECIMAL.
-           MOVE VS-NUM(WS-A) TO WS-EDIT
+           MOVE VS-NUM(WS-A) TO WS-ABSOLUTE
+           MOVE WS-ABSOLUTE TO WS-DECIMAL
+           MOVE 2 TO WS-I
+           PERFORM UNTIL WS-I = 11 OR WS-DECIMAL(WS-I:1) NOT = "0"
+               ADD 1 TO WS-I
+           END-PERFORM
+           IF VS-NUM(WS-A) < 0
+               SUBTRACT 1 FROM WS-I
+               MOVE "-" TO WS-DECIMAL(WS-I:1)
+           END-IF
            MOVE "S" TO VS-TYPE(WS-A)
-           MOVE WS-EDIT TO VS-STR(WS-A)
-           MOVE 11 TO VS-LEN(WS-A)
-           PERFORM TRIM-LEFT.
+           MOVE WS-DECIMAL(WS-I:) TO VS-STR(WS-A)
+           COMPUTE VS-LEN(WS-A) = 12 - WS-I.
 
        TRIM-LEFT.
            PERFORM UNTIL VS-LEN(WS-A) = 0
                    OR VS-STR(WS-A)(1:1) NOT = SPACE
                MOVE VS-STR(WS-A)(2:) TO WS-TEMP
-               MOVE WS-TEMP TO VS-STR(WS-A)
+               MOVE WS-TEMP(1:) TO VS-STR(WS-A)
                SUBTRACT 1 FROM VS-LEN(WS-A)
            END-PERFORM.
 
@@ -978,8 +1013,8 @@
            END-IF
            PERFORM VARYING WS-I FROM 1 BY 1
                    UNTIL WS-I > VS-LEN(WS-A)
-               MOVE FUNCTION UPPER-CASE(VS-STR(WS-A)(WS-I:1))
-                   TO WS-CHAR
+               MOVE VS-STR(WS-A)(WS-I:1) TO WS-CHAR
+               INSPECT WS-CHAR COPY CIUPPER.
                EVALUATE TRUE
                    WHEN WS-CHAR >= "0" AND WS-CHAR <= "9"
                        IF WS-FUNC = "ALPHA"
@@ -1023,7 +1058,7 @@
                    ADD 1 TO WS-I
                    SUBTRACT 1 FROM WS-BIG
                END-PERFORM
-               MOVE WS-TEMP TO VS-STR(WS-A)
+               MOVE WS-TEMP(1:) TO VS-STR(WS-A)
                MOVE WS-N TO VS-LEN(WS-A)
            END-IF.
 

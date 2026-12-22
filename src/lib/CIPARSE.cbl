@@ -11,6 +11,7 @@
        01  WS-POS                      PIC 9(4).
        01  WS-CHAR                     PIC X.
        01  WS-QUOTE                    PIC X.
+       01  WS-KEY                      PIC X(16).
        01  WS-KEY-ENDS                 PIC 9(4).
        01  WS-I                        PIC 9(4).
        01  WS-RAW                      PIC X(280).
@@ -66,7 +67,8 @@
                END-IF
            END-PERFORM
            IF WS-I <= 16
-               MOVE FUNCTION UPPER-CASE(CPRS-WORD) TO CPRS-COMMAND
+               MOVE CPRS-WORD TO CPRS-COMMAND
+               INSPECT CPRS-COMMAND COPY CIUPPER.
            END-IF.
 
       * One parameter: up to a comma or semicolon outside quotes.
@@ -76,7 +78,7 @@
                SET CPRS-TOO-MANY TO TRUE
            ELSE
                ADD 1 TO CPRS-COUNT
-               MOVE WS-CHAR TO CPRS-DELIMITER(CPRS-COUNT)
+               MOVE WS-CHAR(1:) TO CPRS-DELIMITER(CPRS-COUNT)
                PERFORM COLLECT-PARAMETER
                IF WS-QUOTE NOT = SPACE
                    SET CPRS-UNTERMINATED TO TRUE
@@ -122,9 +124,10 @@
            MOVE SPACES TO CPRS-KEY(CPRS-COUNT)
            IF WS-KEY-ENDS > 1 AND WS-KEY-ENDS <= 17
                COMPUTE WS-I = WS-KEY-ENDS - 1
-               MOVE FUNCTION UPPER-CASE(WS-RAW(1:WS-I))
-                   TO CPRS-KEY(CPRS-COUNT)
-               MOVE WS-RAW TO CPRS-VALUE(CPRS-COUNT)
+               MOVE WS-RAW(1:WS-I) TO WS-KEY
+               INSPECT WS-KEY COPY CIUPPER.
+               MOVE WS-KEY(1:) TO CPRS-KEY(CPRS-COUNT)
+               MOVE WS-RAW(1:) TO CPRS-VALUE(CPRS-COUNT)
                COMPUTE WS-I = WS-KEY-ENDS + 1
                MOVE CPRS-VALUE(CPRS-COUNT)(WS-I:) TO WS-RAW
            END-IF
@@ -149,7 +152,7 @@
       * around the whole value.
        TAKE-OFF-QUOTES.
            MOVE "N" TO CPRS-QUOTED(CPRS-COUNT)
-           MOVE WS-RAW TO CPRS-VALUE(CPRS-COUNT)
+           MOVE WS-RAW(1:) TO CPRS-VALUE(CPRS-COUNT)
            MOVE WS-RAW-LEN TO CPRS-LEN(CPRS-COUNT)
            IF WS-RAW-LEN >= 2
                MOVE WS-RAW(1:1) TO WS-QUOTE

@@ -33,7 +33,8 @@
            MOVE SPACES TO CNAM-FILE CNAM-GROUP CNAM-ACCOUNT CNAM-PATH
            SET CNAM-MPE TO TRUE
            SET CNAM-OK TO TRUE
-           MOVE FUNCTION UPPER-CASE(CNAM-TEXT) TO WS-TEXT
+           MOVE CNAM-TEXT TO WS-TEXT
+           INSPECT WS-TEXT COPY CIUPPER.
            MOVE 0 TO WS-OUT
            MOVE 2 TO WS-POS
            EVALUATE TRUE
@@ -179,7 +180,8 @@
 
       * Blanks may only follow the name.
        TAKE-PATH-CHARACTER.
-           MOVE FUNCTION UPPER-CASE(WS-CHAR) TO WS-UPPER
+           MOVE WS-CHAR TO WS-UPPER
+           INSPECT WS-UPPER COPY CIUPPER.
            EVALUATE TRUE
                WHEN WS-CHAR = SPACE
                    IF CNAM-TEXT(WS-POS:) NOT = SPACES

@@ -33,7 +33,7 @@ src/lib/CIEXPR.cbl:FIND-POSITION:ROR:IF VS-NUM(WS-C) <= 257 # A text has 256 cha
 src/lib/CIEXPR.cbl:FIND-POSITION:LIT:IF VS-NUM(WS-C) < 258 # A text has 256 characters at most: 257 and 258 are both past it.
 src/lib/CIPARSE.cbl:TAKE-OFF-QUOTES:LIT:IF WS-RAW-LEN >= 1 # A value can't be a single quote: that one would be unterminated.
 src/lib/CIEXPR.cbl:ADD-JCW-DIGIT:LIT:MOVE WS-WORD(WS-I:2) TO WS-CHAR # The receiving item has one character, so the second is dropped.
-src/lib/CIEXPR.cbl:CLASSIFY-TEXT:LIT:MOVE FUNCTION UPPER-CASE(VS-STR(WS-A)(WS-I:2)) # The receiving item has one character, so the second is dropped.
+src/lib/CIEXPR.cbl:CLASSIFY-TEXT:LIT:MOVE VS-STR(WS-A)(WS-I:2) TO WS-CHAR # The receiving item has one character, so the second is dropped.
 src/lib/CIPARSE.cbl:TAKE-OFF-QUOTES:LIT:MOVE WS-RAW(1:2) TO WS-QUOTE # The receiving item has one character, so the second is dropped.
 src/lib/CISUBST.cbl:ADD-VALUE:LIT:MOVE CSUB-VALUE(WS-I:2) TO WS-CHAR # The receiving item has one character, so the second is dropped.
 src/lib/CIVAR.cbl:CHECK-NAME:LIT:MOVE WS-NAME(WS-I:2) TO WS-CHAR # The receiving item has one character, so the second is dropped.

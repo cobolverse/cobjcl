@@ -14,7 +14,7 @@
                88  CEXP-INTEGER            VALUE "I".
                88  CEXP-STRING             VALUE "S".
                88  CEXP-BOOLEAN            VALUE "B".
-           05  CEXP-NUM                PIC S9(10) SIGN LEADING SEPARATE.
+           05  CEXP-NUM                PIC S9(10).
            05  CEXP-LEN                PIC 9(4).
            05  CEXP-STR                PIC X(256).
       *    Out: the column of CEXP-TEXT an error is about.

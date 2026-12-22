@@ -29,7 +29,9 @@ min=$(python3 -c "import yaml; print(yaml.safe_load(open('project.yaml'))['quali
 mkdir -p build/coverage
 export COBCOV_CUTLASS=${COBCOV_CUTLASS:-$PWD/third_party/cutlass/cutlass.py}
 "${cobcov[@]}" reset
-"${cobcov[@]}" cutlass tests/unit -I src/copy --junit build/coverage/junit.xml
+# rustc needs about four minutes for CIEXPR and its tests.
+"${cobcov[@]}" cutlass tests/unit -I src/copy --timeout 900 \
+  --junit build/coverage/junit.xml
 args=(-f text -f lcov -o build/coverage/lcov.info
       -f html -o build/coverage/index.html --fail-under "$min")
 if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then args+=(--github-summary); fi
