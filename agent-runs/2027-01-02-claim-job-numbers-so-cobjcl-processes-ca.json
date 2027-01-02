@@ -1,0 +1,116 @@
+{
+  "schema": "agent-run/1",
+  "agent": {
+    "name": "Claude Code",
+    "model": "not recorded",
+    "role": "developer"
+  },
+  "task": {
+    "summary": "Claim job numbers so cobjcl processes can share a root"
+  },
+  "started_from": "8dc82a9ab4569215a533e150f6d4b9b10ac3e2a0",
+  "head_at_report": "5c87aca52977ef23ca64659501d77ea384936eba",
+  "files_modified": [
+    "AGENTS.md",
+    "CHANGELOG.md",
+    "Makefile",
+    "docs/COMMANDS.md",
+    "docs/TESTING.md",
+    "scripts/test.sh",
+    "specs/implemented/job-runner/IMPLEMENTATION.md",
+    "specs/implemented/job-runner/SPEC.md",
+    "specs/implemented/job-runner/TEST-CASES.md",
+    "src/app/COBJCL.cbl",
+    "src/app/JCLFILE.cbl",
+    "src/copy/JFILREC.cpy",
+    "tests/concurrent/test_concurrent.py"
+  ],
+  "commands": [],
+  "commands_source": "none",
+  "checks": {
+    "validate": {
+      "steps": [
+        {
+          "step": "format-check",
+          "ok": true,
+          "seconds": 0
+        },
+        {
+          "step": "lint",
+          "ok": true,
+          "seconds": 1
+        },
+        {
+          "step": "check-architecture",
+          "ok": true,
+          "seconds": 0
+        },
+        {
+          "step": "check-specs",
+          "ok": true,
+          "seconds": 0
+        },
+        {
+          "step": "check-standard",
+          "ok": true,
+          "seconds": 1
+        },
+        {
+          "step": "check-tools",
+          "ok": true,
+          "seconds": 1
+        },
+        {
+          "step": "build",
+          "ok": true,
+          "seconds": 0
+        },
+        {
+          "step": "test",
+          "ok": true,
+          "seconds": 17
+        }
+      ],
+      "ok": true
+    },
+    "tests": {
+      "suites": [
+        {
+          "suite": "unit",
+          "passed": 58,
+          "failed": 0,
+          "seconds": 3
+        },
+        {
+          "suite": "property",
+          "passed": 1,
+          "failed": 0,
+          "seconds": 7
+        },
+        {
+          "suite": "golden",
+          "passed": 23,
+          "failed": 0,
+          "seconds": 1
+        },
+        {
+          "suite": "action",
+          "passed": 6,
+          "failed": 0,
+          "seconds": 1
+        },
+        {
+          "suite": "concurrent",
+          "passed": 1,
+          "failed": 0,
+          "seconds": 5
+        }
+      ]
+    },
+    "mutation": null
+  },
+  "permissions": [],
+  "approvals": [],
+  "limitations": [],
+  "written_at": "2027-01-02T06:05:02Z"
+}

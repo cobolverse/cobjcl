@@ -14,7 +14,7 @@ LIB_SRC  := $(wildcard src/lib/*.cbl)
 COPYBOOK := $(wildcard src/copy/*.cpy)
 
 .DEFAULT_GOAL := help
-.PHONY: help setup build test test-fast unit property golden action lint format \
+.PHONY: help setup build test test-fast unit property golden action concurrent lint format \
         format-check check-architecture check-project check-specs \
         check-standard check-workflows check-tools docs mutation coverage \
         validate eval-list eval-selfcheck report clean update-cutlass \
@@ -39,7 +39,7 @@ test: ## every test suite: unit, property, golden, action
 test-fast: ## unit, property (fewer cases) and golden
 	@PROP_CASES=$${PROP_CASES:-1000} scripts/test.sh unit property golden
 
-unit property golden action: ## one suite
+unit property golden action concurrent: ## one suite
 	@scripts/test.sh $@
 
 lint: ## COBOL lint (layout, style, cobc -Werror) and the repo checks

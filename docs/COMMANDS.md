@@ -149,7 +149,9 @@ cobjcl's own, from 20000, so that nobody looks one up in an HP manual:
 - Files are Linux files: no record size, no limit, no lockwords.
 - A program that ends with a nonzero exit status has failed, whatever the
   number. On MPE/iX a program sets JCW itself.
-- One job runs at a time, in order. `STREAM ;AT=` and priorities do nothing.
+- One cobjcl runs one job at a time, in order. `STREAM ;AT=` and priorities
+  do nothing. Several cobjcl processes can run jobs in one root at once; each
+  job gets its own number and temporary files.
 
 ## What is missing
 

@@ -67,6 +67,8 @@
       * The job being run.
        01  JB-NUMBER                   PIC 9(6).
        01  JB-NUMBER-TEXT              PIC X(8).
+       01  JB-CLAIMED                  PIC X.
+       01  JB-TRIES                    PIC 9(4).
        01  JB-NAME                     PIC X(8).
        01  JB-LONG-NAME                PIC X(280).
        01  JB-USER                     PIC X(8).
@@ -440,6 +442,12 @@
            END-PERFORM
            PERFORM END-JOB.
 
+      * A job's number is claimed by making its temporary directory,
+      * .cobjcl/J<n>: making a directory fails when it is there, so
+      * two cobjcl processes in one root never take the same number
+      * or share temporary files. .cobjcl/jobnum says where to start
+      * looking; it is replaced whole (written aside, then renamed),
+      * so a job that reads it never sees it half written.
        TAKE-JOB-NUMBER.
            MOVE 0 TO JB-NUMBER
            MOVE ".cobjcl/jobnum" TO JFIL-PATH
@@ -456,14 +464,21 @@
                SET JFIL-CLOSE TO TRUE
                CALL "JCLFILE" USING JFIL-REC
            END-IF
-           ADD 1 TO JB-NUMBER
+           MOVE "N" TO JB-CLAIMED
+           PERFORM CLAIM-NEXT-NUMBER VARYING JB-TRIES FROM 1 BY 1
+               UNTIL JB-CLAIMED = "Y" OR JB-TRIES > 999
+           MOVE SPACES TO JFIL-PATH
+           STRING ".cobjcl/jobnum." WS-NUM-TEXT DELIMITED BY SPACE
+               INTO JFIL-PATH
+           END-STRING
            SET JFIL-CREATE TO TRUE
            CALL "JCLFILE" USING JFIL-REC
            MOVE JB-NUMBER TO JFIL-LINE
            SET JFIL-APPEND TO TRUE
            CALL "JCLFILE" USING JFIL-REC
-           MOVE JB-NUMBER TO WS-NUM
-           PERFORM WRITE-NUMBER
+           MOVE ".cobjcl/jobnum" TO JFIL-TARGET
+           SET JFIL-RENAME TO TRUE
+           CALL "JCLFILE" USING JFIL-REC
            MOVE SPACES TO JB-NUMBER-TEXT JB-TEMP
            STRING "#J" WS-NUM-TEXT DELIMITED BY SPACE
                INTO JB-NUMBER-TEXT
@@ -471,6 +486,20 @@
            STRING ".cobjcl/J" WS-NUM-TEXT DELIMITED BY SPACE
                INTO JB-TEMP
            END-STRING.
+
+       CLAIM-NEXT-NUMBER.
+           ADD 1 TO JB-NUMBER
+           MOVE JB-NUMBER TO WS-NUM
+           PERFORM WRITE-NUMBER
+           MOVE SPACES TO JFIL-PATH
+           STRING ".cobjcl/J" WS-NUM-TEXT DELIMITED BY SPACE
+               INTO JFIL-PATH
+           END-STRING
+           SET JFIL-CLAIM TO TRUE
+           CALL "JCLFILE" USING JFIL-REC
+           IF JFIL-OK
+               MOVE "Y" TO JB-CLAIMED
+           END-IF.
 
       * The JOB command is listed without its passwords.
        HIDE-PASSWORDS.
