@@ -1,6 +1,6 @@
 # Testing
 
-Five kinds of tests, plus a check that the tests are any good.
+Six kinds of tests, plus a check that the tests are any good.
 
 | Kind | Where | Runs with | Proves |
 |---|---|---|---|
@@ -8,9 +8,10 @@ Five kinds of tests, plus a check that the tests are any good.
 | Property | `tests/property/` | `make property` | invariants hold over thousands of random inputs |
 | Golden | `tests/golden/` | `make golden` | the program's exact output and exit status |
 | Action | `tests/action/` | `make action` | the action's script: outputs, annotations, summary |
+| Concurrent | `tests/concurrent/` | `make concurrent` | cobjcl processes running jobs in one root at once keep apart |
 | Mutation | `src/lib/` | `make mutation` | the tests above fail when the code is wrong |
 
-`make test` runs the first four; CI also runs mutation and coverage.
+`make test` runs the first five; CI also runs mutation and coverage.
 
 ## Unit tests (cutlass)
 

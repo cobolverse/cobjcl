@@ -1,7 +1,7 @@
       *================================================================*
       * SPDX-License-Identifier: MIT                                   *
       * JCLFILE -- file work on the host for cobjcl: find, create,     *
-      * copy, rename, delete, and read or add lines.                   *
+      * copy, rename, delete, claim a directory, and read or add lines.*
       * Component: app (project.yaml).                                 *
       * Contract: specs/implemented/job-runner/SPEC.md                 *
       *================================================================*
@@ -44,6 +44,9 @@
                    PERFORM COUNT-LINES
                WHEN JFIL-MAKE-PLACE
                    PERFORM MAKE-DIRECTORIES
+               WHEN JFIL-CLAIM
+                   CALL "CBL_CREATE_DIR" USING WS-IN-NAME
+                   PERFORM CHECK-RESULT
                WHEN JFIL-CREATE
                    MOVE WS-IN-NAME TO WS-OUT-NAME
                    OPEN OUTPUT OUT-FILE

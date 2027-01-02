@@ -56,7 +56,7 @@ All through `make`, the same targets CI runs. `make help` lists them.
 |---|---|
 | `make setup` | check the toolchain, install what's missing |
 | `make build` | compile `build/cobjcl` with `cobc -Wall -Werror` |
-| `make test` | unit (cutlass), property (5,000 random cases), golden and action tests |
+| `make test` | unit (cutlass), property (5,000 random cases), golden, action and concurrent tests |
 | `make site` | build the page into `build/site` (needs Emscripten and deb-src; CI has them) |
 | `make demo` | run the example payroll in `build/demo` |
 | `make lint` | COBOL lint, compiler warnings as errors, project.yaml, workflows, shellcheck |
@@ -67,7 +67,7 @@ All through `make`, the same targets CI runs. `make help` lists them.
 | `make validate` | **everything required, in CI's order. Run it before every PR.** |
 | `make report` | write your agent run report (see "When you finish") |
 
-Run one suite with `make unit`, `make property`, `make golden` or `make action`. Results land
+Run one suite with `make unit`, `make property`, `make golden`, `make action` or `make concurrent`. Results land
 in `build/test-results/` as JSON and JUnit XML.
 
 ## Where things live

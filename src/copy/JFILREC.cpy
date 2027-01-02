@@ -14,6 +14,9 @@
                88  JFIL-MEASURE            VALUE "MEASURE".
       *        Make every directory JFIL-PATH is in.
                88  JFIL-MAKE-PLACE         VALUE "PLACE".
+      *        Make the directory JFIL-PATH; JFIL-FAILED if it is
+      *        there already. Making one is atomic, so it claims a name.
+               88  JFIL-CLAIM              VALUE "CLAIM".
                88  JFIL-CREATE             VALUE "CREATE".
                88  JFIL-DELETE             VALUE "DELETE".
       *        From JFIL-PATH to JFIL-TARGET.

@@ -6,6 +6,13 @@ All notable changes to this project are documented here. The format is
 
 ## [Unreleased]
 
+### Fixed
+
+- Two cobjcl processes running jobs in one root at the same time could take
+  the same job number and share `.cobjcl/J<n>`, so the first to end deleted
+  the other's temporary files. A job now claims its number by making that
+  directory (TC-JOB-020).
+
 ## [0.1.0] - 2026-12-28
 
 ### Added

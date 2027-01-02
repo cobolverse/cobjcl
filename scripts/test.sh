@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: MIT
 # Run the test suites and write machine-readable results.
 #
-#   scripts/test.sh                 all suites: unit property golden action
+#   scripts/test.sh                 all suites: unit property golden action concurrent
 #   scripts/test.sh unit golden     just those
 #   PROP_CASES=50000 scripts/test.sh property
 #
@@ -20,7 +20,7 @@ export COB_CFLAGS=${COB_CFLAGS:--pipe}
 OUT=build/test-results
 mkdir -p "$OUT" build/bin
 suites=("$@")
-[ ${#suites[@]} -eq 0 ] && suites=(unit property golden action)
+[ ${#suites[@]} -eq 0 ] && suites=(unit property golden action concurrent)
 
 failed_suites=0
 
@@ -147,13 +147,30 @@ run_action() {
   record action "$passed" "$failed" $((SECONDS - start))
 }
 
+# Jobs in one root at the same time, in separate cobjcl processes.
+run_concurrent() {
+  local start=$SECONDS log=$OUT/concurrent.log passed failed
+  if ! make --no-print-directory -s build; then
+    record concurrent 0 1 0
+    return
+  fi
+  python3 -m unittest -v tests/concurrent/test_concurrent.py > "$log" 2>&1
+  passed=$(grep -c '\.\.\. ok$' "$log")
+  failed=$(grep -cE '\.\.\. (FAIL|ERROR)$' "$log")
+  if ! grep -qE '^(OK|FAILED)' "$log"; then failed=$((failed + 1)); fi
+  if [ "$failed" -ne 0 ]; then cat "$log"; fi
+  echo "  $passed of $((passed + failed)) concurrent tests passed"
+  record concurrent "$passed" "$failed" $((SECONDS - start))
+}
+
 for s in "${suites[@]}"; do
   case $s in
     unit) run_unit ;;
     property) run_property ;;
     golden) run_golden ;;
     action) run_action ;;
-    *) echo "scripts/test.sh: no suite '$s' (unit, property, golden, action)"; exit 2 ;;
+    concurrent) run_concurrent ;;
+    *) echo "scripts/test.sh: no suite '$s' (unit, property, golden, action, concurrent)"; exit 2 ;;
   esac
 done
 

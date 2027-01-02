@@ -21,3 +21,4 @@
 | TC-JOB-017 | --char | another character starts commands; ! is still a reference | tests/golden/colon |
 | TC-JOB-018 | Wrong command lines, --version | exit 2; the version | tests/golden/no_root, tests/golden/bad_option, tests/golden/two_files, tests/golden/no_file, tests/golden/version |
 | TC-JOB-019 | A line over 280 characters | refused, exit 2; never cut | tests/golden/long_line |
+| TC-JOB-020 | Jobs started at the same time in one root, by separate cobjcl processes | each gets its own job number and keeps its temporary files | tests/concurrent/test_concurrent.py |

@@ -38,6 +38,10 @@ plus the signal, and anything but 0 is an error.
 
 **Streams** started with `STREAM` run after the current one, in order.
 
+**Job numbers** count up in a root. cobjcl processes that run jobs in one
+root at the same time give each job its own number, and so its own
+temporary files.
+
 **Exit status:** 0, all jobs ended well; 1, one was flushed or a streamed file
 had no job; 2, nothing could run.
 
